@@ -25,14 +25,14 @@ tr.saved{cursor:pointer}tr.active{background:#dbf5ea}tr.editing{background:#ffed
 <button id="closeHelp">收起教學</button></article></details>
 <nav><select id="jobs" aria-label="選擇案件"></select><button id="rename">改名</button><button id="add">＋ 新案</button></nav>
 <div class="line"><b id="position">讀取中</b><button id="jump">定位本列</button></div>
-<div id="history"><table aria-label="高程測量表"><colgroup><col style="width:12%"><col style="width:19%"><col><col><col><col style="width:18%"></colgroup><thead><tr><th rowspan="2">編號</th><th rowspan="2">點號</th><th colspan="3">標尺讀數</th><th>高程</th></tr><tr><th>後視</th><th>間視</th><th>前視</th><th>(m)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="history"><table aria-label="高程測量表"><colgroup><col style="width:12%"><col style="width:19%"><col><col><col style="width:23%"></colgroup><thead><tr><th rowspan="2">編號</th><th rowspan="2">點號</th><th colspan="2">標尺讀數</th><th>高程</th></tr><tr><th>後視</th><th>前視</th><th>(m)</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="line" id="panel"><span>高程 (m)<b id="out">—</b></span><button id="carry" disabled>帶入上筆後視</button></div>
 <div class="line"><span id="msg" role="status">點已存列可復測修正</span><label><input type="checkbox" id="mm">整數按 mm</label></div>
 <div id="pad"></div>
 <div class="line"><button id="back" hidden>取消復測</button><button id="save" disabled>載入中</button></div>
 <div class="line"><span id="count"></span><button id="last">復測末筆</button><button id="log">修正紀錄</button></div>
 <div id="tools"><button id="excel">匯出 Excel</button><button id="backup">備份本案</button><button id="restore">匯入為新案</button></div><input hidden id="file" type="file" accept=".json,application/json">
-<details><summary>操作與離線保存 · 3.0.0</summary><p>點表格中的點號可直接改名，點後視、間視或前視再用數字鍵輸入。深色格是目前欄位。首點只記後視，之後高程為上一列後視減本列前視。間視可留白，不參與計算。整數按 mm 時，1525 代表 1.525 m。</p><p>點已存列進入復測，橘色列為修正中的資料。直接打數字取代原值，儲存前先核對高程變化。更改後視只重算下一列，後續已帶入的後視保留原值。末筆只記前視時，可復測末筆補入後視再續測。</p><p>資料只在本機。請匯出 Excel 並備份本案，JSON 備份含修正紀錄。清除網站資料可能遺失紀錄。</p></details>
+<details><summary>操作與離線保存 · 3.0.1</summary><p>點表格中的點號可直接改名，點後視或前視再用數字鍵輸入。深色格是目前欄位。首點只記後視，之後高程為上一列後視減本列前視。整數按 mm 時，1525 代表 1.525 m。</p><p>點已存列進入復測，橘色列為修正中的資料。直接打數字取代原值，儲存前先核對高程變化。更改後視只重算下一列，後續已帶入的後視保留原值。末筆只記前視時，可復測末筆補入後視再續測。</p><p>資料只在本機。請匯出 Excel 並備份本案，JSON 備份含修正紀錄。清除網站資料可能遺失紀錄。</p></details>
 <dialog id="review"><h3 id="heading"></h3><div id="changes"></div><div class="line"><button id="closeReview">返回</button><button id="applyEdit">確認修正</button></div></dialog></main><dialog id="dialog"><form id="form"><h3 id="title"></h3><input id="name" required maxlength="60" placeholder="工程或工區名稱"><input id="date" required type="date"><div class="line"><button type="button" id="cancel">取消</button><button id="accept">確定</button></div></form></dialog>
 <script>
 'use strict'
@@ -64,7 +64,7 @@ function number(raw){
  const n=Math.round(Number(raw)*($('mm').checked&&!raw.includes('.')?1:1000))
  return valid(n)?n:null
 }
-const labels={b:'後視',m:'間視',f:'前視'},fields=['b','m','f'],show=n=>n==null?'':fmt(n)
+const labels={b:'後視',f:'前視'},fields=['b','f'],show=n=>n==null?'':fmt(n)
 let idx,edit,draft,held,active,ended,dirty,initial
 const point=document.createElement('input')
 point.id='point';point.maxLength=40;point.setAttribute('aria-label','點號')
@@ -82,7 +82,7 @@ function load(){
 function begin(i,key,restore){
  idx=i;edit=i<job.rows.length;ended=!edit&&i>0&&job.bs===null
  initial=job.rows[i];dirty=false
- draft={b:show(initial?.b),m:show(initial?.m),f:show(initial?.f)}
+ draft={b:show(initial?.b),f:show(initial?.f)}
  point.value=initial?.p??job.point
  mode=fields.includes(key)&&i?key:i?'f':'b'
  if(restore){({draft,mode,dirty}=restore);point.value=restore.p}
@@ -92,7 +92,7 @@ function begin(i,key,restore){
  const n=job.rows.length
  for(let k=0;k<Math.max(8,n+(ended?0:1));k++){
   let tr=$('rows').insertRow(),r=job.rows[k]
-  let vals=r?[k+1,r.p,show(r.b),show(r.m),show(r.f),k?fmt(job.rows[k-1].b-r.f):'']:[k+1,'','','','','']
+  let vals=r?[k+1,r.p,show(r.b),show(r.f),k?fmt(job.rows[k-1].b-r.f):'']:[k+1,'','','','']
   for(let v of vals)tr.insertCell().textContent=v
   if(k===idx&&!ended){active=tr;tr.className=edit?'active editing':'active';tr.cells[1].textContent='';tr.cells[1].append(point)}
   else if(r)tr.className='saved'
@@ -141,7 +141,7 @@ function draw(){
   cell.textContent=show(number(draft[key]))
  })
  let f=number(draft.f),value=idx&&f!==null?fmt(prev-f):''
- active.cells[5].textContent=value;$('out').textContent=value||'—'
+ active.cells[4].textContent=value;$('out').textContent=value||'—'
 }
 for(let key of ['1','2','3','4','5','6','7','8','9','.','0','⌫']){
  let a=document.createElement('button');a.textContent=key
@@ -177,7 +177,7 @@ function review(title,lines,apply){
 $('log').onclick=()=>review('修正紀錄',[...job.log].reverse().map(x=>new Date(x.time).toLocaleString('zh-TW')+' · #'+x.no+' '+x.before.p+'\n'+x.lines.join('\n')))
 $('save').onclick=()=>{
  if(busy||ended)return
- const b=number(draft.b),f=number(draft.f),m=number(draft.m),p=point.value.trim(),mm=$('mm').checked
+ const b=number(draft.b),f=number(draft.f),m=initial?.m??null,p=point.value.trim(),mm=$('mm').checked
  if(!p){point.focus();return say('請填點號')}
  if(idx&&f===null){choose('f');return say('請填前視')}
  if(b===null&&(!idx||idx<job.rows.length-1)){choose('b');return say('此列需有後視')}
@@ -252,13 +252,13 @@ function workbook(j){
  let ns='http://schemas.openxmlformats.org/',ss=ns+'spreadsheetml/2006/main',rel=ns+'officeDocument/2006/relationships',pkg=ns+'package/2006/',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.'
  const links=items=>'<Relationships xmlns="'+pkg+'relationships">'+items.map(([type,path],i)=>'<Relationship Id="r'+i+'" Type="'+rel+'/'+type+'" Target="'+path+'"/>').join('')+'</Relationships>'
  const esc=x=>x.replace(/[\x00-\x1f]/g,' ').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
- const rows=[['編號','點號','標尺讀數',null,null,'高程'],[null,null,'後視','間視','前視','(m)'],...j.rows.map((r,i)=>[i+1,r.p,r.b==null?null:r.b/1000,r.m==null?null:r.m/1000,i?r.f/1000:null,i?(j.rows[i-1].b-r.f)/1000:null])]
- while(rows.length<22)rows.push([rows.length-1,null,null,null,null,null])
+ const rows=[['編號','點號','標尺讀數',null,'高程'],[null,null,'後視','前視','(m)'],...j.rows.map((r,i)=>[i+1,r.p,r.b==null?null:r.b/1000,i?r.f/1000:null,i?(j.rows[i-1].b-r.f)/1000:null])]
+ while(rows.length<22)rows.push([rows.length-1,null,null,null,null])
  const data=rows.map((row,k)=>'<row r="'+(k+2)+'" ht="16.5" customHeight="1">'+row.map((x,i)=>{
- const cell='<c r="'+'BCDEFG'[i]+(k+2)+'" s="'+(k>1&&i>=2?2:1)+'"'
+ const cell='<c r="'+'BCDEF'[i]+(k+2)+'" s="'+(k>1&&i>=2?2:1)+'"'
  if(x==null)return cell+'/>'
  if(typeof x==='string')return cell+' t="inlineStr"><is><t>'+esc(x)+'</t></is></c>'
- return cell+'>'+(i===5?'<f>ROUND(D'+(k+1)+'-F'+(k+2)+',3)</f>':'')+'<v>'+x+'</v></c>'
+ return cell+'>'+(i===4?'<f>ROUND(D'+(k+1)+'-E'+(k+2)+',3)</f>':'')+'<v>'+x+'</v></c>'
  }).join('')+'</row>').join('')
  const border=['left','right','top','bottom'].map(side=>'<'+side+' style="thin"><color rgb="FF000000"/></'+side+'>').join('')
  const xf=n=>'<xf xfId="0" fontId="0" fillId="0" borderId="1" numFmtId="'+n+'" applyBorder="1" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center" vertical="center" shrinkToFit="1"/></xf>'
@@ -268,7 +268,7 @@ function workbook(j){
  'xl/_rels/workbook.xml.rels':links([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']]),
  'xl/workbook.xml':'<workbook xmlns="'+ss+'" xmlns:r="'+rel+'"><sheets><sheet name="高程測量" sheetId="1" r:id="r0"/></sheets></workbook>',
  'xl/styles.xml':'<styleSheet xmlns="'+ss+'"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.000"/></numFmts><fonts count="1"><font><name val="新細明體"/><sz val="12"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="2"><border/><border>'+border+'</border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf xfId="0"/>'+xf(0)+xf(164)+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
- 'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+ss+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="2" customWidth="1"/><col min="2" max="7" width="10.3" customWidth="1"/></cols><sheetData>'+data+'</sheetData><mergeCells count="3"><mergeCell ref="B2:B3"/><mergeCell ref="C2:C3"/><mergeCell ref="D2:F2"/></mergeCells></worksheet>'
+ 'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+ss+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="2" customWidth="1"/><col min="2" max="6" width="10.3" customWidth="1"/></cols><sheetData>'+data+'</sheetData><mergeCells count="3"><mergeCell ref="B2:B3"/><mergeCell ref="C2:C3"/><mergeCell ref="D2:E2"/></mergeCells></worksheet>'
  })
 }
 $('excel').onclick=()=>download(workbook(job),'xlsx')
