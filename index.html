@@ -16,6 +16,7 @@ tr.saved{cursor:pointer}tr.active{background:#dbf5ea}tr.editing{background:#ffed
 @media(max-width:380px){main{padding-inline:5px}nav,.line,#tools{gap:4px}button{padding-inline:7px}#position{font-size:13px}td input{font-size:14px}#panel{padding:6px 9px}}
 thead tr:nth-child(2) th:last-child{border-right:0}th{font-size:clamp(13px,3.7vw,15px)}td{font-size:clamp(12px,3.45vw,16px);letter-spacing:-.3px}td:last-child{font-size:clamp(11px,3.3vw,16px)}td input{font-size:14px}#sign{min-height:34px;padding:4px 8px}#msg{flex:1}
 tr.benchmark td:first-child{background:#e0eeed;box-shadow:inset 3px 0 #13726b;font-weight:700}#station{line-height:1.5}
+#roles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}#roles button{font-size:15px;min-height:41px}#roles [aria-pressed=true]{color:white;background:#12644c;border-color:#12644c}#roles [aria-pressed=true]::before{content:"✓";margin-right:6px}tr.benchmark td:nth-child(-n+2),tr.active.mainpoint td:nth-child(-n+2){background:#c5efda;color:#0f422f}tr.active:not(.editing){background:#e9f3ff}td:nth-child(2){font-size:clamp(11px,3.1vw,15px);letter-spacing:-.4px}td input{font-size:clamp(11px,3.15vw,15px);letter-spacing:-.4px}td input:focus{font-size:16px}#history{height:clamp(165px,28dvh,350px)}
 </style>
 <header><div><img src="icon.svg" width="30" alt=""><b>高程測量手簿</b><small id="offline">準備離線資料中</small></div></header>
 <main>
@@ -27,14 +28,15 @@ tr.benchmark td:first-child{background:#e0eeed;box-shadow:inset 3px 0 #13726b;fo
 <button id="closeHelp">收起教學</button></article></details>
 <nav><select id="jobs" aria-label="選擇案件"></select><button id="rename">改名</button><button id="add">＋ 新案</button></nav>
 <div class="line"><b id="position">讀取中</b><button id="jump">定位本列</button></div>
-<div id="history"><table aria-label="高程測量表"><colgroup><col style="width:11%"><col style="width:16%"><col><col><col style="width:18%"><col style="width:22%"></colgroup><thead><tr><th rowspan="2">編號</th><th rowspan="2">點號</th><th colspan="2">標尺讀數</th><th>高程差</th><th>高程</th></tr><tr><th>後視</th><th>前視</th><th>(m)</th><th>(m)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="history"><table aria-label="高程測量表"><colgroup><col style="width:10%"><col style="width:21%"><col><col><col style="width:17%"><col style="width:20%"></colgroup><thead><tr><th rowspan="2">編號</th><th rowspan="2">點號</th><th colspan="2">標尺讀數</th><th>高程差</th><th>高程</th></tr><tr><th>後視</th><th>前視</th><th>(m)</th><th>(m)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="roles" role="group" aria-label="點位屬性"><button id="mainRole" aria-pressed="true">主點位</button><button id="sideRole" aria-pressed="false">分點位</button></div>
 <div id="station" style="font-size:13px;margin-top:5px;overflow-wrap:anywhere"></div><div class="line" id="panel"><span>高程差 (m)<b id="out">—</b></span><button id="carry" disabled>帶入本站後視</button></div>
 <div class="line"><span id="msg" role="status">首點高程可手填，點舊列可復測</span><button id="sign" hidden>±</button><label><input type="checkbox" id="mm">整數按 mm</label></div>
 <div id="pad"></div>
 <div class="line"><button id="back" hidden>取消復測</button><button id="save" disabled>載入中</button></div>
 <div class="line"><span id="count"></span><button id="last">復測末筆</button><button id="log">修正紀錄</button></div>
 <div id="tools"><button id="excel">匯出 Excel</button><button id="backup">備份本案</button><button id="restore">匯入為新案</button></div><input hidden id="file" type="file" accept=".json,application/json">
-<details><summary>操作與離線保存 · 3.2.1</summary><p>點表格中的點號可直接改名，點後視、前視或首點高程再用數字鍵輸入。深色格是目前欄位。首點手填後視及高程。編號左側有綠線的是起點或轉點。點號只用來辨識測點。轉點本身沿用原基準，下一筆才改用轉點高程及新後視。高程差＝本站後視－本點前視，高程＝本站基準點高程＋本點高程差。同站只填前視即可。按「帶入本站後視」會顯示相同讀數，仍沿用本站。換站時手動輸入新後視，從下一點生效，即使與前站讀數相同也會換站。整數按 mm 時，1525 代表 1.525 m。</p><p>點已存列進入復測，橘色列為修正中的資料。直接打數字取代原值，儲存前先核對高程變化。復測後會重算所有受影響的點。舊案請補填首點高程，再確認換站位置。舊版有後視的各列都視為換站點，同站可在復測時清空後視或按帶入。</p><p>資料只在本機。請匯出 Excel 並備份本案，JSON 備份含修正紀錄。清除網站資料可能遺失紀錄。</p></details>
+<details><summary>操作與離線保存 · 3.3.0</summary><p>點表格中的點號可直接改名，點後視、前視或首點高程再用數字鍵輸入。深色格是目前欄位。首點手填後視及高程。綠底編號及點號代表主點位。首點固定為主點位，後續預設分點位，點號依主點位加 -1、-2，點點號可改名。換站請選主點位，輸入或帶入後視。這一點仍用本站基準，下一筆才用新主點位。分點位可只填前視，也能帶入本站後視，不換站。高程差＝本站後視－本點前視，高程＝本站高程＋本點高程差。整數按 mm 時，1525 代表 1.525 m。</p><p>點已存列進入復測，橘色列為修正中的資料。直接打數字取代原值，儲存前先核對高程變化。復測後會重算所有受影響的點。舊案請補填首點高程，再確認換站位置。舊案沿用原先的換站判斷，點任一舊列可調整屬性。已儲存的點號不會因基準變動而重新編號。</p><p>資料只在本機。請匯出 Excel 並備份本案，JSON 備份含修正紀錄。清除網站資料可能遺失紀錄。</p></details>
 <dialog id="review"><h3 id="heading"></h3><div id="changes"></div><div class="line"><button id="closeReview">返回</button><button id="applyEdit">確認修正</button></div></dialog></main><dialog id="dialog"><form id="form"><h3 id="title"></h3><input id="name" required maxlength="60" placeholder="工程或工區名稱"><input id="date" required type="date"><div class="line"><button type="button" id="cancel">取消</button><button id="accept">確定</button></div></form></dialog>
 <script>
 'use strict'
@@ -62,9 +64,22 @@ function write(change,message,after){
  tx.oncomplete=()=>{state=next;busy=false;load();after?.();say(message);navigator.vibrate?.(25)}
 }
 // Millimetres. A station's backsight applies only to the following observations.
-function pointRole(i,b,carry){
- if(i===0)return '起點'
- return b!=null&&!carry?'轉點':'同站測點'
+function pointRole(i,r){
+ if(!i)return '主點位'
+ if(r.kind)return r.kind==='main'?'主點位':'分點位'
+ return r.b!=null&&!r.carry?'主點位':'分點位'
+}
+function nextCode(p){
+ return /\d+$/.test(p)?p.replace(/\d+$/,n=>String(BigInt(n)+1n).padStart(n.length,'0')):p+'01'
+}
+function suggest(main){
+ if(!idx)return job.point
+ const prefix=job.rows[ref].p
+ const used=new Set(job.rows.filter((r,i)=>i!==idx).map(r=>r.p))
+ let serial=idx-ref
+ let name=main?nextCode(prefix):prefix+'-'+serial
+ while(used.has(name))name=main?nextCode(name):prefix+'-'+(++serial)
+ return name
 }
 function solve(rows){
  let base=null
@@ -72,13 +87,28 @@ function solve(rows){
  rows.forEach((r,i)=>{
   const delta=base==null?null:rows[base].b-r.f
   const height=i===0?r.z??null:base==null||points[base].height==null?null:points[base].height+delta
-  const role=pointRole(i,r.b,r.carry)
+  const role=pointRole(i,r)
   points.push({base,delta,height,role,reading:r.carry&&base!=null?rows[base].b:r.b})
-  if(role==='起點'||role==='轉點')base=i
+  if(role==='主點位')base=i
  })
  return {points,base}
 }
-let solution,ref,carried
+let solution,ref,carried,mainPoint,customName
+function switchRole(main){
+ if(!job||busy||!idx||main===mainPoint)return
+ mainPoint=main
+ if(!customName)point.value=suggest(main)
+ if(!main&&draft.b&&!carried){
+  if(number(draft.b)===job.rows[ref].b)carried=true
+  else if(confirm('分點位沿用本站基準。要清空剛才的後視，改為分點位嗎？'))draft.b=''
+  else{mainPoint=true;if(!customName)point.value=suggest(true);return}
+ }
+ dirty=true
+ choose(main&&!draft.b?'b':'f')
+ say(main?'主點位可輸入或帶入後視，下筆換站':'分點位沿用本站，點號可修改')
+}
+$('mainRole').onclick=()=>switchRole(true)
+$('sideRole').onclick=()=>switchRole(false)
 function elevation(raw){
  if(!raw)return null
  let n=number(raw.replace(/^-/,''))
@@ -92,8 +122,8 @@ function number(raw){
 const labels={b:'後視',f:'前視',z:'高程'},fields=['b','f','z'],show=n=>n==null?'':fmt(n)
 let idx,edit,draft,held,active,ended,dirty,initial
 const point=document.createElement('input')
-point.id='point';point.maxLength=40;point.setAttribute('aria-label','點號')
-point.oninput=()=>{dirty=true;draw()}
+point.id='point';point.maxLength=80;point.setAttribute('aria-label','點號')
+point.oninput=()=>{customName=true;dirty=true;draw()}
 point.onfocus=point.onblur=()=>draw()
 function load(){
  job=state.jobs[state.i];solution=solve(job.rows)
@@ -108,9 +138,11 @@ function begin(i,key,restore){
  idx=i;edit=i<job.rows.length;ended=false;ref=edit?solution.points[i].base:solution.base
  initial=job.rows[i];dirty=false
  carried=!!initial?.carry;draft={b:show(solution.points[i]?.reading),f:show(initial?.f),z:show(initial?.z)}
- point.value=initial?.p??job.point
+  mainPoint=!i||(edit&&solution.points[i].role==='主點位')
+ customName=edit
+ point.value=initial?.p??suggest(mainPoint)
  mode=fields.includes(key)&&(i||key==="z")?key:i?'f':'b'
- if(restore){({draft,mode,dirty,carried}=restore);if(carried)draft.b=show(job.rows[ref]?.b);point.value=restore.p}
+ if(restore){({draft,mode,dirty,carried,mainPoint,customName}=restore);if(carried)draft.b=show(job.rows[ref]?.b);point.value=customName?restore.p:suggest(mainPoint)}
  replaceNext=!!draft[mode];$('back').hidden=!edit
  $('save').classList.toggle('edit',edit)
  $('rows').replaceChildren()
@@ -120,7 +152,7 @@ function begin(i,key,restore){
   let vals=r?[k+1,r.p,show(solution.points[k].reading),show(r.f),show(solution.points[k].delta),show(solution.points[k].height)]:[k+1,'','','','','']
   for(let v of vals)tr.insertCell().textContent=v
   if(k===idx&&!ended){active=tr;tr.className=edit?'active editing':'active';tr.cells[1].textContent='';tr.cells[1].append(point)}
-  else if(r)tr.className=solution.points[k].role==='同站測點'?'saved':'saved benchmark'
+  else if(r)tr.className=solution.points[k].role==='分點位'?'saved':'saved benchmark'
   else if(k!==n||ended)continue
   tr.onclick=e=>{
    const c=e.target.closest('td')?.cellIndex
@@ -130,7 +162,7 @@ function begin(i,key,restore){
    if(c===5&&k===idx&&k)return say('高程＝本站基準點高程＋本點高程差')
    if(k!==idx){
     if(edit&&dirty&&!confirm('放棄這次尚未儲存的修正？'))return
-    if(!edit&&!ended)held={draft,p:point.value,mode,dirty,carried}
+    if(!edit&&!ended)held={draft,p:point.value,mode,dirty,carried,mainPoint,customName}
     if(k===n){resume();return}
     begin(k,field)
    }else if(field)choose(field)
@@ -158,11 +190,15 @@ function draw(){
  $('position').textContent=ended?'末點已存 · 第 '+idx+' 筆':(edit?'復測':'填寫')+' #'+(idx+1)+' · '+point.value+' · '+(document.activeElement===point?'點號':labels[mode])
  $('sign').hidden=ended||mode!=='z'
  $('carry').disabled=ended||!idx
- $('carry').textContent=idx?(carried?'已沿用':'帶入本站後視')+'\n#'+(ref+1)+' · '+fmt(prev):'首點手填後視'
- const role=pointRole(idx,number(draft.b),carried)
- $('station').textContent=idx?role+' ｜ 基準點 '+job.rows[ref].p+' · '+(show(solution.points[ref].height)||'待補首點高程')+(solution.points[ref].height==null?'':' m')+(role==='轉點'?' ｜ 下筆起用 '+point.value:''):'起點 ｜ 請手填首點後視及高程'
+ $('carry').textContent=idx?(carried?'已帶入':'帶入本站後視')+'\n#'+(ref+1)+' · '+fmt(prev):'首點手填後視'
+ const role=mainPoint?'主點位':'分點位'
+ $('mainRole').setAttribute('aria-pressed',String(mainPoint))
+ $('sideRole').setAttribute('aria-pressed',String(!mainPoint))
+ $('sideRole').disabled=!idx
+ active.classList.toggle('mainpoint',mainPoint)
+ $('station').textContent=idx?role+' ｜ 基準點 '+job.rows[ref].p+' · '+(show(solution.points[ref].height)||'待補首點高程')+(solution.points[ref].height==null?'':' m')+(mainPoint?' ｜ 下筆起用 '+point.value:''):'起點 ｜ 請手填首點後視及高程'
  $('save').disabled=ended
- $('save').textContent=ended?'已結束':edit?'核對復測修正':!idx?'儲存首點':draft.b&&!carried?'儲存並換站':'儲存並下一點'
+ $('save').textContent=ended?'已結束':edit?'核對復測修正':!idx?'儲存首點':mainPoint?'儲存主點並換站':'儲存分點並繼續'
  $('out').textContent='—'
  if(ended)return
  fields.forEach((key,k)=>{
@@ -203,7 +239,7 @@ $('carry').onclick=()=>{
  if(!idx||busy||ended)return
  const b=job.rows[ref].b
  if(draft.b&&number(draft.b)!==b&&!confirm('以 '+fmt(b)+' 取代本筆後視？'))return
- draft.b=fmt(b);carried=true;dirty=true;choose('f');say('沿用本站，不換站')
+ draft.b=fmt(b);carried=true;dirty=true;choose('f');say(mainPoint?'已帶入相同後視，下筆換站':'已帶入本站後視，不換站')
 }
 const discard=()=>!(dirty||held?.dirty)||confirm('放棄尚未儲存的輸入？')
 function review(title,lines,apply){
@@ -223,15 +259,16 @@ $('save').onclick=()=>{
  const b=number(draft.b),f=number(draft.f),m=initial?.m??null,p=point.value.trim(),mm=$('mm').checked
  if(!p){point.focus();return say('請填點號')}
  if(idx&&f===null){choose('f');return say('請填前視')}
- if(b===null&&!idx){choose('b');return say('此列需有後視')}
+ if(b===null&&mainPoint){choose('b');return say('主點位請填入或帶入後視')}
+ if(!mainPoint&&b!=null&&b!==job.rows[ref].b)return say('分點位請清空或帶入本站後視，換站請選主點位')
  if(job.rows.some((r,i)=>i!==idx&&r.p===p)&&!confirm('點號重複，確定使用？'))return
- const time=new Date().toISOString(),r={p,b,m,f,z,time,carry:!!(idx&&carried&&b!=null)}
+ const time=new Date().toISOString(),r={p,b,m,f,z,time,kind:mainPoint?'main':'side',carry:!mainPoint&&b!=null}
  if(edit){
   const lines=[],old=initial,at=idx,no=idx+1,next=job.rows[no],prev=job.rows[at-1]
   if(p!==old.p)lines.push('點號 '+old.p+' → '+p)
   for(let k of fields)if((old[k]??null)!==r[k])lines.push(labels[k]+' '+(show(old[k])||'空白')+' → '+(show(r[k])||'空白'))
   if(!!old.carry!==r.carry)lines.push(r.carry?'沿用本站後視':b==null?'後視留白，沿用本站':'改為換站點')
-  const priorRole=solution.points[at].role,newRole=pointRole(at,b,r.carry)
+  const priorRole=solution.points[at].role,newRole=pointRole(at,r)
   if(priorRole!==newRole)lines.push('點位類型 '+priorRole+' → '+newRole)
   if(!lines.length)return say('讀數未變更，可取消復測')
   const changed=job.rows.slice();changed[at]=r
@@ -253,7 +290,7 @@ $('save').onclick=()=>{
   return
  }
  write(j=>{j.rows.push(r);j.mm=mm;j.bs=b
- j.point=/\d+$/.test(p)?p.replace(/\d+$/,n=>String(BigInt(n)+1n).padStart(n.length,'0')):p+'01'},p+' 已存 · 點舊列可復測')
+ j.point=nextCode(mainPoint?p:job.rows[ref].p)},p+' 已存 · 點舊列可復測')
 }
 $('jobs').onchange=e=>{let i=+e.target.value;if(discard())write((j,s)=>s.i=i,'已切換案件');else e.target.value=state.i}
 for(let id of ['add','rename'])$(id).onclick=()=>{
@@ -275,7 +312,7 @@ $('file').onchange=async e=>{
  let file=e.target.files[0];if(!file||!discard())return
  let j=JSON.parse(await file.text())
  const str=x=>typeof x==='string'&&x.length>0&&x.length<120
- if(!Array.isArray(j.rows)||j.rows.some(r=>(r.m!=null&&!valid(r.m))||(r.z!=null&&(!Number.isInteger(r.z)||Math.abs(r.z)>=10000000)))||(j.log!=null&&(!Array.isArray(j.log)||j.log.some(x=>!x.before||!Array.isArray(x.lines))))||!str(j.name)||!str(j.point)||!/^\d{4}-\d\d-\d\d$/.test(j.date)||!(j.bs===null||valid(j.bs))||typeof j.mm!=='boolean'||!j.rows.every((r,i)=>str(r.p)&&(valid(r.b)||(i>0&&r.b===null))&&(!r.carry||(i>0&&valid(r.b)))&&(i?valid(r.f):r.f===null)&&str(r.time))||j.bs!==(j.rows.at(-1)?.b??null))throw Error()
+ if(!Array.isArray(j.rows)||j.rows.some((r,i)=>(r.kind!=null&&(!['main','side'].includes(r.kind)||(r.kind==='main'?r.carry||!valid(r.b):!i||(!r.carry&&r.b!=null))))||(r.m!=null&&!valid(r.m))||(r.z!=null&&(!Number.isInteger(r.z)||Math.abs(r.z)>=10000000)))||(j.log!=null&&(!Array.isArray(j.log)||j.log.some(x=>!x.before||!Array.isArray(x.lines))))||!str(j.name)||!str(j.point)||!/^\d{4}-\d\d-\d\d$/.test(j.date)||!(j.bs===null||valid(j.bs))||typeof j.mm!=='boolean'||!j.rows.every((r,i)=>str(r.p)&&(valid(r.b)||(i>0&&r.b===null))&&(!r.carry||(i>0&&valid(r.b)))&&(i?valid(r.f):r.f===null)&&str(r.time))||j.bs!==(j.rows.at(-1)?.b??null))throw Error()
  j.name=j.name.slice(0,54)+' (匯入)';write((_,s)=>s.i=s.jobs.push(j)-1,'已另建案件')
  }catch{say('備份格式錯誤，未匯入')}finally{e.target.value=''}
 }
@@ -308,7 +345,7 @@ function workbook(j){
  const rows=[['編號','點號','標尺讀數',null,'高程差','高程'],[null,null,'後視','前視','(m)','(m)'],...j.rows.map((r,i)=>[i+1,r.p,metres(results[i].reading),i?r.f/1000:null,metres(results[i].delta),metres(results[i].height)])]
  while(rows.length<22)rows.push([rows.length-1,null,null,null,null,null])
  const data=rows.map((row,k)=>'<row r="'+(k+2)+'" ht="16.5" customHeight="1">'+row.map((x,i)=>{
- const cell='<c r="'+'BCDEFG'[i]+(k+2)+'" s="'+(k>1&&i>=2?2:1)+'"'
+ const cell='<c r="'+'BCDEFG'[i]+(k+2)+'" s="'+(k>1&&i>=2?2:k>1&&results[k-2]?.role==='主點位'?3:1)+'"'
  if(k>=3&&k<j.rows.length+2&&(i===4||i===5||(i===2&&j.rows[k-2].carry))){
   const station='$'+(results[k-2].base+4),row=k+2
   const formula=i===2?'D'+station:i===4?'ROUND(D'+station+'-E'+row+',3)':'IF(COUNT(G'+station+',F'+row+')=2,ROUND(G'+station+'+F'+row+',3),"")'
@@ -325,7 +362,7 @@ function workbook(j){
  '_rels/.rels':links([['officeDocument','xl/workbook.xml']]),
  'xl/_rels/workbook.xml.rels':links([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']]),
  'xl/workbook.xml':'<workbook xmlns="'+ss+'" xmlns:r="'+rel+'"><sheets><sheet name="高程測量" sheetId="1" r:id="r0"/></sheets></workbook>',
- 'xl/styles.xml':'<styleSheet xmlns="'+ss+'"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.000"/></numFmts><fonts count="1"><font><name val="新細明體"/><sz val="12"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="2"><border/><border>'+border+'</border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf xfId="0"/>'+xf(0)+xf(164)+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+ 'xl/styles.xml':'<styleSheet xmlns="'+ss+'"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.000"/></numFmts><fonts count="1"><font><name val="新細明體"/><sz val="12"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC5EFDA"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border/><border>'+border+'</border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf xfId="0"/>'+xf(0)+xf(164)+xf(0).replace('fillId="0"','fillId="2" applyFill="1"')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
  'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+ss+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="2" customWidth="1"/><col min="2" max="6" width="10.3" customWidth="1"/><col min="7" max="7" width="13" customWidth="1"/></cols><sheetData>'+data+'</sheetData><mergeCells count="3"><mergeCell ref="B2:B3"/><mergeCell ref="C2:C3"/><mergeCell ref="D2:E2"/></mergeCells></worksheet>'
  })
 }
