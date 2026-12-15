@@ -1,0 +1,168 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10373b"><title>高程測量手簿</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#10373b;background:#edf2ee;font:16px system-ui,sans-serif;font-variant-numeric:tabular-nums}header{background:#10373b;color:white;padding:calc(13px + env(safe-area-inset-top)) 14px 14px}main,header div{max-width:510px;margin:auto}main{padding:12px 12px 60px}div,nav{display:flex;align-items:center;gap:8px}header b{font-size:19px}small{font-size:13px}#offline{margin-left:auto;color:#c5fa8c}button,input,select{min-width:0;font:inherit;color:inherit;background:white;border:1px solid #d1deda;border-radius:11px;padding:9px;min-height:44px;touch-action:manipulation}button{cursor:pointer;font-weight:650}button:active{background:#d7efb2;transform:translateY(1px)}select,input{width:100%}nav button{white-space:nowrap}section{background:#10373b;color:white;margin:11px 0;border-radius:18px;padding:15px;position:relative}section div{justify-content:space-between}#out{font-size:clamp(36px,10vw,52px);letter-spacing:-1px;color:#c4fb80}section small{color:#d5e9e5}#point{width:42%;background:#234a4e;border-color:#537377;color:white;text-align:center;font-weight:650}#readings{margin-top:12px}#readings button{flex:1;text-align:left;background:#254b4f;color:white;border:2px solid transparent;padding:7px 10px}#readings button.on{background:white;color:#10373b;border-color:#b6ee74}#readings strong{display:block;font-size:26px}#readings span{font-size:13px}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#pad button{font-size:23px;padding:3px;height:clamp(44px,6.3dvh,62px);box-shadow:0 2px #dce5e0}#save{width:100%;background:#bbf77b;font-size:19px;border:1px solid #93ce56;min-height:53px;margin-top:9px}#msg{font-size:14px;flex:1;overflow-wrap:anywhere}.options{margin-bottom:8px;font-size:14px}.options input{width:18px;min-height:18px;vertical-align:middle}h3{font-size:17px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:15px;text-align:right;table-layout:fixed}th,td{padding:10px 4px;border-bottom:1px solid #d1deda;overflow-wrap:anywhere}th{font-size:13px;color:#526a69}th:first-child,td:first-child{text-align:left;width:29%}td:last-child{font-weight:bold;color:#006756}details{margin-top:15px;line-height:1.7}summary{cursor:pointer}dialog{width:min(94%,460px);border:0;border-radius:16px;color:inherit}dialog::backdrop{background:#10282899}dialog input{margin:6px 0 14px}#accept{background:#bbf77b;flex:1}#warn{color:#a52b19}button:disabled{opacity:.55}#history{max-height:40vh;overflow:auto}thead{position:sticky;top:0;background:#edf2ee}p{font-size:15px}#tools{flex-wrap:wrap}#tools button{flex:auto;font-size:14px}
+</style>
+<header><div><img src="icon.svg" width="30" alt=""><b>高程測量手簿</b><small id="offline">準備離線資料中</small></div></header>
+<main>
+<nav><select id="jobs" aria-label="選擇案件"></select><button id="rename">改名</button><button id="add">＋ 新案</button></nav>
+<section><div><small>相對高程 · m<br>後視 − 前視</small><b id="out">—</b></div>
+<div id="readings"><button id="b"><span id="bl">後視</span><strong id="bv"></strong></button><button id="f"><span>前視</span><strong id="fv"></strong></button></div></section>
+<div class="options">點號<input id="point" maxlength="40" aria-label="點號"><label style="margin-left:auto"><input type="checkbox" id="mm">整數按 mm</label></div>
+<div id="pad"></div><button id="save" disabled>載入中</button>
+<div><span id="msg" role="status">首次請先輸入後視</span><button id="undo">撤回末筆</button></div>
+<div style="justify-content:space-between"><h3 id="count">量測紀錄</h3><button id="excel">匯出 Excel ↓</button></div>
+<div id="history" style="display:block"><table><thead><tr><th>點號</th><th>後視</th><th>前視</th><th>高程 (m)</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="empty">尚無紀錄。儲存後會自動沿用後視，點號依序遞增。</p>
+<div id="tools"><button id="backup">備份本案</button><button id="restore">匯入為新案</button></div><input hidden id="file" type="file" accept=".json,application/json">
+<details><summary>操作說明與離線保存</summary><p>首次連網開啟，加入主畫面後再從圖示開啟，等到「離線就緒」。出門前開飛航模式重新開啟測試。請固定使用同一個入口，避免私密瀏覽。</p>
+<p>單位為公尺，最多三位小數。勾選整數按 mm 時，1525 表示 1.525 m，有小數點仍按公尺。先輸入後視再按確認，之後只需填前視。換站請點「變更後視」。結果為相對高差，未加基準高程。</p>
+<p>紀錄由新到舊。撤回會將最後一點帶回輸入區，可修正後重存。資料只存這台裝置，不會同步。清除網站資料、更換手機或系統回收空間可能遺失，收工請匯出 Excel 並另存 JSON 備份。</p></details>
+</main><dialog id="dialog"><form id="form"><h3 id="title"></h3><input id="name" required maxlength="60" placeholder="工程或工區名稱"><input id="date" required type="date"><div><button type="button" id="cancel">取消</button><button id="accept">確定</button></div></form></dialog>
+<script>
+'use strict'
+const $=id=>document.getElementById(id), say=s=>$('msg').textContent=s, fmt=n=>(n/1000).toFixed(3), valid=n=>Number.isInteger(n)&&n>=0&&n<10000000
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)
+const fresh=(name='現場測量',date=today())=>({name,date,rows:[],point:'P001',bs:null,mm:false})
+let db,state,job,mode='b',raw='',busy=false
+const start=indexedDB.open('field-level-v1',1)
+start.onupgradeneeded=()=>start.result.createObjectStore('data')
+start.onerror=()=>say('無法開啟本機資料，請檢查儲存權限')
+start.onsuccess=()=>{
+ db=start.result
+ let r=db.transaction('data').objectStore('data').get('book')
+ r.onsuccess=()=>{state=r.result||{jobs:[fresh()],i:0,rev:0};load()}
+ r.onerror=()=>say('讀取失敗，請重新開啟')
+}
+function load(){
+ job=state.jobs[state.i];mode=job.bs===null?'b':'f';raw=''
+ $('jobs').replaceChildren(...state.jobs.map((j,i)=>new Option(j.name+' · '+j.date,i)))
+ $('jobs').value=state.i;$('point').value=job.point;$('mm').checked=job.mm
+ $('rows').replaceChildren()
+ for(let r of [...job.rows].reverse()){
+ let tr=$('rows').insertRow()
+ for(let x of [r.p,fmt(r.b),fmt(r.f),fmt(r.b-r.f)])tr.insertCell().textContent=x
+ }
+ $('history').scrollTop=0;$('empty').hidden=!!job.rows.length
+ $('count').textContent='量測紀錄 · '+job.rows.length+' 筆'
+ $('undo').disabled=$('excel').disabled=!job.rows.length
+ say(job.bs===null?'請先輸入後視':'後視已鎖定，請填前視');draw()
+}
+function write(change,message,after){
+ if(!state||busy)return
+ busy=true
+ const next=structuredClone(state);change(next.jobs[next.i],next);next.rev++
+ let tx=db.transaction('data','readwrite'),os=tx.objectStore('data'),r=os.get('book')
+ r.onsuccess=()=>{if((r.result?.rev||0)!==state.rev){tx.abort();return}os.put(next,'book')}
+ tx.onabort=()=>{busy=false;alert('未儲存。請確認空間及其他分頁是否已修改資料，重新開啟後核對。')}
+ tx.oncomplete=()=>{state=next;busy=false;load();after?.();say(message);navigator.vibrate?.(25)}
+}
+function number(){
+ if(!/^([0-9]{1,7}(\.[0-9]{0,3})?|\.[0-9]{1,3})$/.test(raw))return null
+ const n=Math.round(Number(raw)*($('mm').checked&&!raw.includes('.')?1:1000))
+ return valid(n)?n:null
+}
+function draw(){
+ if(!job)return
+ let v=number(),typed=raw&&$('mm').checked&&!raw.includes('.')&&v!==null?fmt(v):raw
+ $('bl').textContent=mode==='b'?'後視 · 輸入中':'後視 · 變更後視'
+ $('bv').textContent=mode==='b'?typed||'—':fmt(job.bs)
+ $('fv').textContent=mode==='f'?typed||'—':'—'
+ for(let x of ['b','f'])$(x).classList.toggle('on',mode===x)
+ $('out').textContent=mode==='f'&&v!==null?fmt(job.bs-v):'—'
+ $('save').disabled=false
+ $('save').textContent=(mode==='b'?'確認後視':'儲存並下一點')+(v===null?'':'  ·  '+fmt(v)+' m')
+}
+for(let k of ['1','2','3','4','5','6','7','8','9','.','0','⌫']){
+ let a=document.createElement('button');a.textContent=k;$('pad').append(a)
+ a.onclick=()=>{if(busy||!job)return
+ if(k==='⌫')raw=raw.slice(0,-1)
+ else if(k==='.'&&!raw.includes('.'))raw=(raw||'0')+'.'
+ else if(k!=='.'&&/^\d{1,7}(\.\d{0,3})?$/.test(raw+k))raw+=k
+ else return say('位數超限或小數點重複，請核對讀數')
+ say($('mm').checked&&raw&&!raw.includes('.')?raw+' mm':'單位為公尺')
+ draw()}
+}
+$('mm').onchange=()=>{if(raw){$('mm').checked=!$('mm').checked;say('請先清空讀數再切換單位')}draw()}
+const discard=()=>!raw||confirm('放棄尚未儲存的讀數？')
+$('b').onclick=()=>{if(!busy&&mode==='f'&&discard()){raw='';mode='b';say('請輸入新後視，舊紀錄不變');draw()}}
+$('f').onclick=()=>{if(!busy&&mode==='b'&&job.bs!==null&&discard()){raw='';mode='f';say('繼續沿用原後視');draw()}}
+$('save').onclick=()=>{
+ if(busy)return
+ let v=number(),p=$('point').value.trim(),mm=$('mm').checked
+ if(v===null)return say('請輸入有效讀數，最多三位小數')
+ if(mode==='b')return write(j=>{j.bs=v;j.mm=mm;j.point=p||j.point},'已鎖定後視 '+fmt(v)+' m')
+ if(!p)return say('請填寫點號')
+ if(job.rows.some(r=>r.p===p)&&!confirm('點號重複，仍要新增？'))return
+ write(j=>{j.rows.push({p,b:j.bs,f:v,time:new Date().toISOString()});j.mm=mm
+ j.point=/\d+$/.test(p)?p.replace(/\d+$/,n=>String(BigInt(n)+1n).padStart(n.length,'0')):p+'01'},p+' 已儲存 · '+fmt(job.bs-v)+' m')
+}
+$('undo').onclick=()=>{
+ let r=job.rows.at(-1)
+ if(r&&confirm('撤回 '+r.p+' 並帶回該筆後視和前視？目前輸入將被取代。'))write(j=>{j.rows.pop();j.bs=r.b;j.point=r.p},'已撤回，修正後請再儲存',()=>{raw=fmt(r.f);draw()})
+}
+$('jobs').onchange=e=>{let i=+e.target.value;if(discard())write((j,s)=>s.i=i,'已切換案件');else e.target.value=state.i}
+for(let id of ['add','rename'])$(id).onclick=()=>{
+ if(!job||!discard())return
+ $('title').textContent=id==='add'?'新增案件':'修改案件'
+ $('name').value=id==='add'?'':job.name;$('date').value=id==='add'?today():job.date
+ $('dialog').showModal()
+ $('form').onsubmit=e=>{e.preventDefault();let n=$('name').value.trim(),d=$('date').value;if(!n)return
+ $('dialog').close();write((j,s)=>{if(id==='add')s.i=s.jobs.push(fresh(n,d))-1;else Object.assign(j,{name:n,date:d})},'案件已儲存')}
+}
+$('cancel').onclick=()=>$('dialog').close()
+function download(blob,ext){
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=job.date+'_'+job.name.replace(/[\\/:*?"<>|]/g,'_')+'.'+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+$('backup').onclick=()=>download(new Blob([JSON.stringify(job)],{type:'application/json'}),'json')
+$('restore').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ try{
+ let file=e.target.files[0];if(!file||!discard())return
+ let j=JSON.parse(await file.text())
+ const str=x=>typeof x==='string'&&x.length>0&&x.length<120
+ if(!str(j.name)||!str(j.point)||!/^\d{4}-\d\d-\d\d$/.test(j.date)||!(j.bs===null||valid(j.bs))||typeof j.mm!=='boolean'||!j.rows.every(r=>str(r.p)&&valid(r.b)&&valid(r.f)&&str(r.time)))throw Error()
+ j.name=j.name.slice(0,54)+' (匯入)';write((_,s)=>s.i=s.jobs.push(j)-1,'已另建案件')
+ }catch{say('備份格式錯誤，未匯入')}finally{e.target.value=''}
+}
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='● 離線就緒'}).catch(()=>{$('offline').textContent='離線未就緒'})
+ setTimeout(()=>{if($('offline').textContent.startsWith('準備'))$('offline').textContent='請連網重開'},15000)
+}else $('offline').textContent='無離線支援'
+function zip(files){
+ const chunks=[],central=[],enc=new TextEncoder()
+ let size=0
+ function header(...values){let a=[];for(let [n,len] of values)for(let i=0;i<len;i++)a.push(n>>>(8*i)&255);return Uint8Array.from(a)}
+ for(let [path,content] of Object.entries(files)){
+ let name=enc.encode(path),data=enc.encode(content),crc=-1
+ for(let v of data){crc^=v;for(let i=0;i<8;i++)crc=crc>>>1^(crc&1?0xedb88320:0)}
+ let common=[[20,2],[0,4],[0,2],[33,2],[~crc,4],[data.length,4],[data.length,4],[name.length,2],[0,2]]
+ let local=header([0x04034b50,4],...common)
+ chunks.push(local,name,data)
+ central.push(header([0x02014b50,4],[20,2],...common,[0,4],[0,4],[0,2],[size,4]),name)
+ size+=local.length+name.length+data.length
+ }
+ const n=central.length/2
+ return new Blob([...chunks,...central,header([0x06054b50,4],[0,4],[n,2],[n,2],[central.reduce((s,v)=>s+v.length,0),4],[size,4],[0,2])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+}
+function workbook(j){
+ let ns='http://schemas.openxmlformats.org/',ss=ns+'spreadsheetml/2006/main',rel=ns+'officeDocument/2006/relationships',pkg=ns+'package/2006/',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.'
+ const links=items=>'<Relationships xmlns="'+pkg+'relationships">'+items.map(([type,path],i)=>'<Relationship Id="r'+i+'" Type="'+rel+'/'+type+'" Target="'+path+'"/>').join('')+'</Relationships>'
+ const esc=x=>x.replace(/[\x00-\x1f]/g,' ').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+ let rows=[[j.name,j.date],['編號','點號','後視','間視','前視','高程 (m)','紀錄時間（台灣）'],...j.rows.map((r,i)=>[i+1,r.p,r.b/1000,null,r.f/1000,(r.b-r.f)/1000,new Date(r.time).toLocaleString('sv-SE',{timeZone:'Asia/Taipei'})])]
+ let data=rows.map((row,k)=>'<row r="'+(k+1)+'" ht="21" customHeight="1">'+row.map((x,i)=>{
+ let cell='<c r="'+'ABCDEFG'[i]+(k+1)+'"'
+ if(x===null)return ''
+ if(typeof x==='string')return cell+' t="inlineStr" s="'+(k<2?2:0)+'"><is><t>'+esc(x)+'</t></is></c>'
+ return cell+' s="'+(i?1:0)+'">'+(i===5?'<f>ROUND(C'+(k+1)+'-E'+(k+1)+',3)</f>':'')+'<v>'+x+'</v></c>'
+ }).join('')+'</row>').join('')
+ return zip({
+ '[Content_Types].xml':'<Types xmlns="'+pkg+'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+[['workbook.xml','sheet.main'],['styles.xml','styles'],['worksheets/sheet1.xml','worksheet']].map(([p,t])=>'<Override PartName="/xl/'+p+'" ContentType="'+mime+t+'+xml"/>').join('')+'</Types>',
+ '_rels/.rels':links([['officeDocument','xl/workbook.xml']]),
+ 'xl/_rels/workbook.xml.rels':links([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']]),
+ 'xl/workbook.xml':'<workbook xmlns="'+ss+'" xmlns:r="'+rel+'"><sheets><sheet name="高程測量" sheetId="1" r:id="r0"/></sheets></workbook>',
+ 'xl/styles.xml':'<styleSheet xmlns="'+ss+'"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.000"/></numFmts><fonts count="2"><font><sz val="11"/></font><font><b/><color rgb="FFFFFFFF"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF10373B"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf xfId="0"/><xf xfId="0" numFmtId="164" applyNumberFormat="1"/><xf xfId="0" fontId="1" fillId="2" applyFill="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+ 'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+ss+'"><sheetViews><sheetView workbookViewId="0"><pane ySplit="2" topLeftCell="A3" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="2" width="22" customWidth="1"/><col min="3" max="6" width="14" customWidth="1"/><col min="7" max="7" width="26" customWidth="1"/></cols><sheetData>'+data+'</sheetData></worksheet>'
+ })
+}
+$('excel').onclick=()=>download(workbook(job),'xlsx')
+</script></html>
