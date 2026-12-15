@@ -15,6 +15,7 @@ tr.saved{cursor:pointer}tr.active{background:#dbf5ea}tr.editing{background:#ffed
 #tools{flex-wrap:wrap;margin:10px 0}#tools button{flex:auto;font-size:14px}dialog{width:min(95%,450px);border:none;border-radius:12px;color:inherit}dialog input{width:100%;margin-bottom:10px}dialog::backdrop{background:#09252799}#changes{white-space:pre-wrap;overflow-wrap:anywhere}#changes p{border-bottom:1px solid #becfcb;padding:8px 0;margin:0}
 @media(max-width:380px){main{padding-inline:5px}nav,.line,#tools{gap:4px}button{padding-inline:7px}#position{font-size:13px}td input{font-size:14px}#panel{padding:6px 9px}}
 thead tr:nth-child(2) th:last-child{border-right:0}th{font-size:clamp(13px,3.7vw,15px)}td{font-size:clamp(12px,3.45vw,16px);letter-spacing:-.3px}td:last-child{font-size:clamp(11px,3.3vw,16px)}td input{font-size:14px}#sign{min-height:34px;padding:4px 8px}#msg{flex:1}
+tr.benchmark td:first-child{background:#e0eeed;box-shadow:inset 3px 0 #13726b;font-weight:700}#station{line-height:1.5}
 </style>
 <header><div><img src="icon.svg" width="30" alt=""><b>高程測量手簿</b><small id="offline">準備離線資料中</small></div></header>
 <main>
@@ -33,7 +34,7 @@ thead tr:nth-child(2) th:last-child{border-right:0}th{font-size:clamp(13px,3.7vw
 <div class="line"><button id="back" hidden>取消復測</button><button id="save" disabled>載入中</button></div>
 <div class="line"><span id="count"></span><button id="last">復測末筆</button><button id="log">修正紀錄</button></div>
 <div id="tools"><button id="excel">匯出 Excel</button><button id="backup">備份本案</button><button id="restore">匯入為新案</button></div><input hidden id="file" type="file" accept=".json,application/json">
-<details><summary>操作與離線保存 · 3.2.0</summary><p>點表格中的點號可直接改名，點後視、前視或首點高程再用數字鍵輸入。深色格是目前欄位。首點手填後視及高程。高程差＝本站後視－本點前視，高程＝本站基準點高程＋本點高程差。同站只填前視即可。按「帶入本站後視」會顯示相同讀數，仍沿用本站。換站時手動輸入新後視，從下一點生效，即使與前站讀數相同也會換站。整數按 mm 時，1525 代表 1.525 m。</p><p>點已存列進入復測，橘色列為修正中的資料。直接打數字取代原值，儲存前先核對高程變化。復測後會重算所有受影響的點。舊案請補填首點高程，再確認換站位置。舊版有後視的各列都視為換站點，同站可在復測時清空後視或按帶入。</p><p>資料只在本機。請匯出 Excel 並備份本案，JSON 備份含修正紀錄。清除網站資料可能遺失紀錄。</p></details>
+<details><summary>操作與離線保存 · 3.2.1</summary><p>點表格中的點號可直接改名，點後視、前視或首點高程再用數字鍵輸入。深色格是目前欄位。首點手填後視及高程。編號左側有綠線的是起點或轉點。點號只用來辨識測點。轉點本身沿用原基準，下一筆才改用轉點高程及新後視。高程差＝本站後視－本點前視，高程＝本站基準點高程＋本點高程差。同站只填前視即可。按「帶入本站後視」會顯示相同讀數，仍沿用本站。換站時手動輸入新後視，從下一點生效，即使與前站讀數相同也會換站。整數按 mm 時，1525 代表 1.525 m。</p><p>點已存列進入復測，橘色列為修正中的資料。直接打數字取代原值，儲存前先核對高程變化。復測後會重算所有受影響的點。舊案請補填首點高程，再確認換站位置。舊版有後視的各列都視為換站點，同站可在復測時清空後視或按帶入。</p><p>資料只在本機。請匯出 Excel 並備份本案，JSON 備份含修正紀錄。清除網站資料可能遺失紀錄。</p></details>
 <dialog id="review"><h3 id="heading"></h3><div id="changes"></div><div class="line"><button id="closeReview">返回</button><button id="applyEdit">確認修正</button></div></dialog></main><dialog id="dialog"><form id="form"><h3 id="title"></h3><input id="name" required maxlength="60" placeholder="工程或工區名稱"><input id="date" required type="date"><div class="line"><button type="button" id="cancel">取消</button><button id="accept">確定</button></div></form></dialog>
 <script>
 'use strict'
@@ -61,14 +62,19 @@ function write(change,message,after){
  tx.oncomplete=()=>{state=next;busy=false;load();after?.();say(message);navigator.vibrate?.(25)}
 }
 // Millimetres. A station's backsight applies only to the following observations.
+function pointRole(i,b,carry){
+ if(i===0)return '起點'
+ return b!=null&&!carry?'轉點':'同站測點'
+}
 function solve(rows){
  let base=null
  const points=[]
  rows.forEach((r,i)=>{
   const delta=base==null?null:rows[base].b-r.f
   const height=i===0?r.z??null:base==null||points[base].height==null?null:points[base].height+delta
-  points.push({base,delta,height,reading:r.carry&&base!=null?rows[base].b:r.b})
-  if(r.b!=null&&!r.carry)base=i
+  const role=pointRole(i,r.b,r.carry)
+  points.push({base,delta,height,role,reading:r.carry&&base!=null?rows[base].b:r.b})
+  if(role==='起點'||role==='轉點')base=i
  })
  return {points,base}
 }
@@ -114,7 +120,7 @@ function begin(i,key,restore){
   let vals=r?[k+1,r.p,show(solution.points[k].reading),show(r.f),show(solution.points[k].delta),show(solution.points[k].height)]:[k+1,'','','','','']
   for(let v of vals)tr.insertCell().textContent=v
   if(k===idx&&!ended){active=tr;tr.className=edit?'active editing':'active';tr.cells[1].textContent='';tr.cells[1].append(point)}
-  else if(r)tr.className='saved'
+  else if(r)tr.className=solution.points[k].role==='同站測點'?'saved':'saved benchmark'
   else if(k!==n||ended)continue
   tr.onclick=e=>{
    const c=e.target.closest('td')?.cellIndex
@@ -153,7 +159,8 @@ function draw(){
  $('sign').hidden=ended||mode!=='z'
  $('carry').disabled=ended||!idx
  $('carry').textContent=idx?(carried?'已沿用':'帶入本站後視')+'\n#'+(ref+1)+' · '+fmt(prev):'首點手填後視'
- $('station').textContent=idx?'基準 #'+(ref+1)+' '+job.rows[ref].p+' · '+(show(solution.points[ref].height)||'待補首點高程')+(solution.points[ref].height==null?'':' m')+(draft.b&&!carried?' ｜ 下點換站':' ｜ 同站'):'請手填首點後視及高程'
+ const role=pointRole(idx,number(draft.b),carried)
+ $('station').textContent=idx?role+' ｜ 基準點 '+job.rows[ref].p+' · '+(show(solution.points[ref].height)||'待補首點高程')+(solution.points[ref].height==null?'':' m')+(role==='轉點'?' ｜ 下筆起用 '+point.value:''):'起點 ｜ 請手填首點後視及高程'
  $('save').disabled=ended
  $('save').textContent=ended?'已結束':edit?'核對復測修正':!idx?'儲存首點':draft.b&&!carried?'儲存並換站':'儲存並下一點'
  $('out').textContent='—'
@@ -224,6 +231,8 @@ $('save').onclick=()=>{
   if(p!==old.p)lines.push('點號 '+old.p+' → '+p)
   for(let k of fields)if((old[k]??null)!==r[k])lines.push(labels[k]+' '+(show(old[k])||'空白')+' → '+(show(r[k])||'空白'))
   if(!!old.carry!==r.carry)lines.push(r.carry?'沿用本站後視':b==null?'後視留白，沿用本站':'改為換站點')
+  const priorRole=solution.points[at].role,newRole=pointRole(at,b,r.carry)
+  if(priorRole!==newRole)lines.push('點位類型 '+priorRole+' → '+newRole)
   if(!lines.length)return say('讀數未變更，可取消復測')
   const changed=job.rows.slice();changed[at]=r
   const n=lines.length
@@ -301,7 +310,7 @@ function workbook(j){
  const data=rows.map((row,k)=>'<row r="'+(k+2)+'" ht="16.5" customHeight="1">'+row.map((x,i)=>{
  const cell='<c r="'+'BCDEFG'[i]+(k+2)+'" s="'+(k>1&&i>=2?2:1)+'"'
  if(k>=3&&k<j.rows.length+2&&(i===4||i===5||(i===2&&j.rows[k-2].carry))){
-  const station=results[k-2].base+4,row=k+2
+  const station='$'+(results[k-2].base+4),row=k+2
   const formula=i===2?'D'+station:i===4?'ROUND(D'+station+'-E'+row+',3)':'IF(COUNT(G'+station+',F'+row+')=2,ROUND(G'+station+'+F'+row+',3),"")'
   return cell+(x==null?' t="str">':'>')+'<f>'+formula+'</f><v>'+(x??'')+'</v></c>'
  }
