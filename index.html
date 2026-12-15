@@ -1,12 +1,19 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10373b"><title>高程測量手簿</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#10373b;background:#edf2ee;font:16px system-ui,sans-serif;font-variant-numeric:tabular-nums}header{background:#10373b;color:white;padding:calc(13px + env(safe-area-inset-top)) 14px 14px}main,header div{max-width:510px;margin:auto}main{padding:12px 12px 60px}div,nav{display:flex;align-items:center;gap:8px}header b{font-size:19px}small{font-size:13px}#offline{margin-left:auto;color:#c5fa8c}button,input,select{min-width:0;font:inherit;color:inherit;background:white;border:1px solid #d1deda;border-radius:11px;padding:9px;min-height:44px;touch-action:manipulation}button{cursor:pointer;font-weight:650}button:active{background:#d7efb2;transform:translateY(1px)}select,input{width:100%}nav button{white-space:nowrap}section{background:#10373b;color:white;margin:11px 0;border-radius:18px;padding:15px;position:relative}section div{justify-content:space-between}#out{font-size:clamp(36px,10vw,52px);letter-spacing:-1px;color:#c4fb80}section small{color:#d5e9e5}#point{width:42%;background:#234a4e;border-color:#537377;color:white;text-align:center;font-weight:650}#readings{margin-top:12px}#readings button{flex:1;text-align:left;background:#254b4f;color:white;border:2px solid transparent;padding:7px 10px}#readings button.on{background:white;color:#10373b;border-color:#b6ee74}#readings strong{display:block;font-size:26px}#readings span{font-size:13px}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#pad button{font-size:23px;padding:3px;height:clamp(44px,6.3dvh,62px);box-shadow:0 2px #dce5e0}#save{width:100%;background:#bbf77b;font-size:19px;border:1px solid #93ce56;min-height:53px;margin-top:9px}#msg{font-size:14px;flex:1;overflow-wrap:anywhere}.options{margin-bottom:8px;font-size:14px}.options input{width:18px;min-height:18px;vertical-align:middle}h3{font-size:17px;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:15px;text-align:right;table-layout:fixed}th,td{padding:10px 4px;border-bottom:1px solid #d1deda;overflow-wrap:anywhere}th{font-size:13px;color:#526a69}th:first-child,td:first-child{text-align:left;width:29%}td:last-child{font-weight:bold;color:#006756}details{margin-top:15px;line-height:1.7}summary{cursor:pointer}dialog{width:min(94%,460px);border:0;border-radius:16px;color:inherit}dialog::backdrop{background:#10282899}dialog input{margin:6px 0 14px}#accept{background:#bbf77b;flex:1}#warn{color:#a52b19}button:disabled{opacity:.55}#history{max-height:40vh;overflow:auto}thead{position:sticky;top:0;background:#edf2ee}p{font-size:15px}#tools{flex-wrap:wrap}#tools button{flex:auto;font-size:14px}
+#carry{flex:none;white-space:pre-line;line-height:1.45;padding:7px 9px;font-size:14px;background:#c3fb87;color:#10373b;border:0}#carry:disabled{background:#35575a;color:#f1f7f4;opacity:1}#measure{gap:clamp(16px,6vw,36px)}#out{display:block;font-size:clamp(28px,8vw,41px);overflow-wrap:anywhere}#measure small{font-size:12px}#install{margin:0 0 9px;font-size:14px}#install summary{font-weight:650;color:#18595a;padding:5px 0}#install article{background:white;border-radius:12px;padding:14px}#install img{display:block;margin:auto;width:min(72%,216px)}#install ol{padding-left:22px;margin-top:4px}#install a{color:#17565a}#install p{margin:5px 0 12px}#install figure{text-align:center;margin:0 0 14px}#install figure a{display:block}#install[open] summary{margin-bottom:6px}
 </style>
 <header><div><img src="icon.svg" width="30" alt=""><b>高程測量手簿</b><small id="offline">準備離線資料中</small></div></header>
 <main>
+<details id="install"><summary>加入主畫面教學 · 分享 QR Code</summary><article>
+<figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAApAAAAKQCAIAAACn190HAAAN0UlEQVR4nO3dwY0bORRFUWnQCXQ2Xkz4s5hsFEI5AzcIi6h/xXPWRqNElXXB1Xte1/UAAGb75+4HAAB+JtgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABDw9Yj7/vXv3Y/wUV7///eYZNr3u3o+q89f//urpj3Pbqd93mlew37fVrlhA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQEB+D/u0PdRV0/Z0pz3P7vfhtP3j+uet/z7Un3/V97D3Zzc3bAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAg4bg+7vrc6be/W+dx7PtP2vE+z+v1OO0//f1vcsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASDAHjZsNG3/eNre8+7zmbb3DH/DDRsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwAC7GEz2upe8u7942nPs9tpe9W797/hb7hhA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIA97B/Yu/3sPelp3++055m2Jz3tfajvZ097Hv7MDRsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACjtvD3r2ny71O2zOetj9d//t1p33e07hhA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQMDzuq67n4Gwafu70/aqd5u25+19gH3csAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASDg6xG3ew942r7vbqvnU99Xnvb97j7/afvZq6a9b9Oep27a+zaNGzYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAE5PewT9sDnvb89b3e+vvj/O817X2Y9v7v9h0//1Vu2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABDwvK7rUTZtn7W+Rzttv3na85ymvh+8+33z9+89n9O4YQNAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0BAfg+7vn982v5r/fyn7ftOO8/6+df/fv39qZ/nbm7YABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAEJDfw9695zptn3Xa592tvndb3xverf7/Zbf65532vtW5YQNAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0DA1yNu996qfdn3nk99H3fafvO093/1eaadz2nnP+33cPfff8V/f9ywASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABICC/hz1tr3qaafuy0/Z07Qffy771vedZ35N+DXue3dywASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABICC/h103bb929Xmm7ZGfto9b/7zT9tTr6vvu9fd5NzdsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACMjvYU/bf92972s/+L1OO//dn/e059lt2vs2ba/6e9j7s5sbNgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AATk97BP27s9bU932vdVP59pe9L192Haea6adv71verd3LABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEg4Hld16PM/u57z6du2r7vaXvM9fN3nu89H/vZ7+WGDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAH5PezTTNsnnrYfvOq086k/T/19qD/PNK/N7/M0btgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQ8HX3A0w3bW/4tOfns/etV9mHbvF9vZcbNgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQ8r+t6lK3u9db3XKftVU/bS552/rufZ5X357Pfn2nf727fh52PGzYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAEfD0Os3sPdffe7Wn7ytM+76r6/u5p+9D1vfNV9ed/xf9/rXLDBoAAwQaAAMEGgADBBoAAwQaAAMEGgADBBoAAwQaAAMEGgADBBoAAwQaAAMEGgADBBoAAwQaAAMEGgIDj9rBX7d7fXXXa/mv9fHa/P9Pez1Wn7THXvy/u5YYNAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAfawP3z/+LQ94Pr57P779fOftg+9+/Oe9j7zZ27YABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAEJDfw562N7zbtOeZttc7ze796d3q+9bTzv+073fa78Nr2PmvcsMGgADBBoAAwQaAAMEGgADBBoAAwQaAAMEGgADBBoAAwQaAAMEGgADBBoAAwQaAAMEGgADBBoAAwQaAgPwe9rS91brVvdjVf7/6fZ32/U77vNP2g0/bb5625z3N67DP64YNAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAfk97FWn7afW94N3f1+794an7Rmftke++/s67feq/v+9zg0bAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAo7bw15lH7dl2ve1yt7wZ+9n19/PVdP23V/xvW03bAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAiwh81H7Q2v2r2Pu/vz2hu+12nf727TnmcaN2wACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIsIcN4b3e3fvK9T3mafvrq047n93vW50bNgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AATYw/6Bfdb3ns/u/eZV0/Z9p53PqvqetPftvecz7fzr3LABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEg4Lg97Gl7vXW7z3PaXnX9favvE9e/r2nPv/t57Ge/lxs2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABDyv67r7GQCAH7hhA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADwGO+32dw4TGz3R5yAAAAAElFTkSuQmCC" alt="高程測量手簿網站 QR Code"><figcaption>用手機相機掃描，或直接在本頁安裝。</figcaption><a href="https://ivan147896325-spec.github.io/field-level/">高程測量手簿網站</a></figure>
+<b>iPhone、iPad ｜ Safari</b><ol><li>用 Safari 開啟網站，點「分享」。若沒看到，先開啟「頁面選單」。</li><li>向下捲動選「加入主畫面」。若找不到，點「編輯動作」加入。</li><li>開啟「打開為網頁 App」，點「加入」。</li></ol>
+<b>Android ｜ Chrome</b><ol><li>用 Chrome 開啟網站，點網址列右側的 ⋮。</li><li>選「安裝並建立捷徑」或「加到主畫面」。</li><li>選「安裝」並確認。若只有「建立捷徑」，請依畫面提示新增。</li></ol>
+<b>出門前做一次斷網測試</b><p>先連網從主畫面圖示開啟，等右上角顯示「離線就緒」。關閉後開啟飛航模式並關掉 Wi-Fi，再從圖示開啟確認。量測資料只存在本機，收工請備份。</p>
+<button id="closeHelp">收起教學</button></article></details>
 <nav><select id="jobs" aria-label="選擇案件"></select><button id="rename">改名</button><button id="add">＋ 新案</button></nav>
-<section><div><small>相對高程 · m<br>上筆後視 − 本筆前視</small><b id="out">—</b></div>
-<div id="readings"><button id="b"><span id="bl">後視</span><strong id="bv"></strong></button><button id="f"><span>前視</span><strong id="fv"></strong></button></div><button id="carry" style="background:#c3fb87;width:100%;color:#10373b;margin-top:10px">帶入上筆後視</button></section>
+<section><div id="measure"><aside><small>相對高程 (m)</small><b id="out">—</b><small>上筆後視 − 本筆前視</small></aside><button id="carry" disabled>帶入上筆後視</button></div>
+<div id="readings"><button id="b"><span id="bl">後視</span><strong id="bv"></strong></button><button id="f"><span>前視</span><strong id="fv"></strong></button></div></section>
 <div class="options">點號<input id="point" maxlength="40" aria-label="點號"><label style="margin-left:auto"><input type="checkbox" id="mm">整數按 mm</label></div>
 <div id="pad"></div><button id="save" disabled>載入中</button>
 <div><span id="msg" role="status">首次請先輸入後視</span><button id="undo">撤回末筆</button></div>
@@ -16,7 +23,7 @@
 <div id="tools"><button id="backup">備份本案</button><button id="restore">匯入為新案</button></div><input hidden id="file" type="file" accept=".json,application/json">
 <details><summary>操作說明與離線保存</summary><p>首次連網開啟，加入主畫面後再從圖示開啟，等到「離線就緒」。出門前開飛航模式重新開啟測試。請固定使用同一個入口，避免私密瀏覽。</p>
 <p>單位為公尺，最多三位小數。勾選整數按 mm 時，1525 表示 1.525 m，有小數點仍按公尺。首點只填後視。第二點起，輸入前視即可看見上筆後視減本筆前視的高差。按「帶入上筆後視」或點本筆後視輸入新值，這個值供下一點使用。末點可只存前視，續測時請先撤回末筆補上後視。結果為相對高差，未加基準高程。</p>
-<p>版本 2.0.1。紀錄由新到舊。撤回會將最後一點帶回輸入區，可修正後重存。資料只存這台裝置，不會同步。清除網站資料、更換手機或系統回收空間可能遺失，收工請匯出 Excel 並另存 JSON 備份。</p></details>
+<p>版本 2.1.0。紀錄由新到舊。撤回會將最後一點帶回輸入區，可修正後重存。資料只存這台裝置，不會同步。清除網站資料、更換手機或系統回收空間可能遺失，收工請匯出 Excel 並另存 JSON 備份。</p></details>
 </main><dialog id="dialog"><form id="form"><h3 id="title"></h3><input id="name" required maxlength="60" placeholder="工程或工區名稱"><input id="date" required type="date"><div><button type="button" id="cancel">取消</button><button id="accept">確定</button></div></form></dialog>
 <script>
 'use strict'
@@ -24,6 +31,7 @@ const $=id=>document.getElementById(id), say=s=>$('msg').textContent=s, fmt=n=>(
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10)
 const fresh=(name='現場測量',date=today())=>({name,date,rows:[],point:'P001',bs:null,mm:false})
 let db,state,job,mode='b',raw='',busy=false,bs='',fs='',replaceNext=false
+$('closeHelp').onclick=()=>{$('install').open=false;window.scrollTo(0,0)}
 const start=indexedDB.open('field-level-points-v2',1)
 start.onupgradeneeded=()=>start.result.createObjectStore('data')
 start.onerror=()=>say('無法開啟本機資料，請檢查儲存權限')
@@ -34,7 +42,7 @@ start.onsuccess=()=>{
  r.onerror=()=>say('讀取失敗，請重新開啟')
 }
 function load(){
- job=state.jobs[state.i];mode=job.rows.length?'f':'b';raw=bs=fs=''
+ job=state.jobs[state.i];mode=job.rows.length?'f':'b';raw=bs=fs='';replaceNext=false
  $('jobs').replaceChildren(...state.jobs.map((j,i)=>new Option(j.name+' · '+j.date,i)))
  $('jobs').value=state.i;$('point').value=job.point;$('mm').checked=job.mm
  $('rows').replaceChildren()
@@ -45,7 +53,7 @@ function load(){
  $('history').scrollTop=0;$('empty').hidden=!!job.rows.length
  $('count').textContent='量測紀錄 · '+job.rows.length+' 筆'
  $('undo').disabled=$('excel').disabled=!job.rows.length
- say(!job.rows.length?'首點請輸入後視':job.bs===null?'已結束，續測請撤回末筆':'請填前視，並選擇本筆後視');draw()
+ say(!job.rows.length?'首點請輸入後視':job.bs===null?'已結束，續測請撤回末筆':'後視留空，按右上按鈕才沿用');draw()
 }
 function write(change,message,after){
  if(!state||busy)return
@@ -69,8 +77,8 @@ function draw(){
  $('bv').textContent=b===null?'—':fmt(b)
  $('fv').textContent=f===null?'—':fmt(f)
  $('f').disabled=first||ended;$('b').disabled=ended
- $('carry').hidden=first||ended
- $('carry').textContent=b===job.bs?'✓ 已帶入 '+fmt(job.bs)+' m':'帶入上筆後視 '+fmt(job.bs)+' m'
+ $('carry').disabled=first||ended
+ $('carry').textContent=first||ended?'帶入上筆後視\n—':(b===job.bs?'✓ 同上筆':'帶入上筆後視')+'\n'+fmt(job.bs)+' m'
  for(let x of ['b','f'])$(x).classList.toggle('on',mode===x)
  $('out').textContent=!first&&!ended&&f!==null?fmt(job.bs-f):'—'
  $('save').disabled=ended
