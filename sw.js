@@ -1,4 +1,4 @@
-const key='field-level-3.2.1', files=['./','./index.html','./manifest.webmanifest','./icon.svg'];
+const key='field-level-3.3.0', files=['./','./index.html','./manifest.webmanifest','./icon.svg'];
 self.oninstall=e=>e.waitUntil(caches.open(key).then(c=>c.addAll(files.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()));
 self.onactivate=e=>e.waitUntil(self.clients.claim());
 self.onfetch=e=>{
