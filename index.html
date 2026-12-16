@@ -17,6 +17,7 @@ tr.saved{cursor:pointer}tr.active{background:#dbf5ea}tr.editing{background:#ffed
 thead tr:nth-child(2) th:last-child{border-right:0}th{font-size:clamp(13px,3.7vw,15px)}td{font-size:clamp(12px,3.45vw,16px);letter-spacing:-.3px}td:last-child{font-size:clamp(11px,3.3vw,16px)}td input{font-size:14px}#sign{min-height:34px;padding:4px 8px}#msg{flex:1}
 tr.benchmark td:first-child{background:#e0eeed;box-shadow:inset 3px 0 #13726b;font-weight:700}#station{line-height:1.5}
 #roles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}#roles button{font-size:15px;min-height:41px}#roles [aria-pressed=true]{color:white;background:#12644c;border-color:#12644c}#roles [aria-pressed=true]::before{content:"✓";margin-right:6px}tr.benchmark td:nth-child(-n+2),tr.active.mainpoint td:nth-child(-n+2){background:#c5efda;color:#0f422f}tr.active:not(.editing){background:#e9f3ff}td:nth-child(2){font-size:clamp(11px,3.1vw,15px);letter-spacing:-.4px}td input{font-size:clamp(11px,3.15vw,15px);letter-spacing:-.4px}td input:focus{font-size:16px}#history{height:clamp(165px,28dvh,350px)}
+td:has(#point:focus){background:#fff5cc!important;box-shadow:inset 0 0 0 2px #087259}#point:focus{color:#10373b;outline:none;scroll-margin-block:60px}
 </style>
 <header><div><img src="icon.svg" width="30" alt=""><b>高程測量手簿</b><small id="offline">準備離線資料中</small></div></header>
 <main>
@@ -30,13 +31,13 @@ tr.benchmark td:first-child{background:#e0eeed;box-shadow:inset 3px 0 #13726b;fo
 <div class="line"><b id="position">讀取中</b><button id="jump">定位本列</button></div>
 <div id="history"><table aria-label="高程測量表"><colgroup><col style="width:10%"><col style="width:21%"><col><col><col style="width:17%"><col style="width:20%"></colgroup><thead><tr><th rowspan="2">編號</th><th rowspan="2">點號</th><th colspan="2">標尺讀數</th><th>高程差</th><th>高程</th></tr><tr><th>後視</th><th>前視</th><th>(m)</th><th>(m)</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="roles" role="group" aria-label="點位屬性"><button id="mainRole" aria-pressed="true">主點位</button><button id="sideRole" aria-pressed="false">分點位</button></div>
-<div id="station" style="font-size:13px;margin-top:5px;overflow-wrap:anywhere"></div><div class="line" id="panel"><span>高程差 (m)<b id="out">—</b></span><button id="carry" disabled>帶入本站後視</button></div>
+<div id="station" style="font-size:13px;margin-top:5px;overflow-wrap:anywhere"></div><div class="line" id="panel"><span>高程 (m)<b id="out">—</b></span><button id="carry" disabled>帶入本站後視</button></div>
 <div class="line"><span id="msg" role="status">首點高程可手填，點舊列可復測</span><button id="sign" hidden>±</button><label><input type="checkbox" id="mm">整數按 mm</label></div>
 <div id="pad"></div>
 <div class="line"><button id="back" hidden>取消復測</button><button id="save" disabled>載入中</button></div>
 <div class="line"><span id="count"></span><button id="last">復測末筆</button><button id="log">修正紀錄</button></div>
 <div id="tools"><button id="excel">匯出 Excel</button><button id="backup">備份本案</button><button id="restore">匯入為新案</button></div><input hidden id="file" type="file" accept=".json,application/json">
-<details><summary>操作與離線保存 · 3.3.0</summary><p>點表格中的點號可直接改名，點後視、前視或首點高程再用數字鍵輸入。深色格是目前欄位。首點手填後視及高程。綠底編號及點號代表主點位。首點固定為主點位，後續預設分點位，點號依主點位加 -1、-2，點點號可改名。換站請選主點位，輸入或帶入後視。這一點仍用本站基準，下一筆才用新主點位。分點位可只填前視，也能帶入本站後視，不換站。高程差＝本站後視－本點前視，高程＝本站高程＋本點高程差。整數按 mm 時，1525 代表 1.525 m。</p><p>點已存列進入復測，橘色列為修正中的資料。直接打數字取代原值，儲存前先核對高程變化。復測後會重算所有受影響的點。舊案請補填首點高程，再確認換站位置。舊案沿用原先的換站判斷，點任一舊列可調整屬性。已儲存的點號不會因基準變動而重新編號。</p><p>資料只在本機。請匯出 Excel 並備份本案，JSON 備份含修正紀錄。清除網站資料可能遺失紀錄。</p></details>
+<details><summary>操作與離線保存 · 3.3.1</summary><p>點表格中的點號可直接改名，點後視、前視或首點高程再用數字鍵輸入。深色格是目前欄位。首點手填後視及高程。綠底編號及點號代表主點位。首點固定為主點位，後續預設分點位，點號依主點位加 -1、-2，每次新增並儲存前視後，下一個點號會自動全選。可直接改名或保留預設值，按完成後輸入前視。換站請選主點位，輸入或帶入後視。這一點仍用本站基準，下一筆才用新主點位。分點位可只填前視，也能帶入本站後視，不換站。高程差＝本站後視－本點前視，高程＝本站高程＋本點高程差。整數按 mm 時，1525 代表 1.525 m。</p><p>點已存列進入復測，橘色列為修正中的資料。直接打數字取代原值，儲存前先核對高程變化。復測後會重算所有受影響的點。舊案請補填首點高程，再確認換站位置。舊案沿用原先的換站判斷，點任一舊列可調整屬性。已儲存的點號不會因基準變動而重新編號。</p><p>資料只在本機。請匯出 Excel 並備份本案，JSON 備份含修正紀錄。清除網站資料可能遺失紀錄。</p></details>
 <dialog id="review"><h3 id="heading"></h3><div id="changes"></div><div class="line"><button id="closeReview">返回</button><button id="applyEdit">確認修正</button></div></dialog></main><dialog id="dialog"><form id="form"><h3 id="title"></h3><input id="name" required maxlength="60" placeholder="工程或工區名稱"><input id="date" required type="date"><div class="line"><button type="button" id="cancel">取消</button><button id="accept">確定</button></div></form></dialog>
 <script>
 'use strict'
@@ -54,14 +55,35 @@ start.onsuccess=()=>{
  r.onsuccess=()=>{state=r.result||{jobs:[fresh()],i:0,rev:0};load()}
  r.onerror=()=>say('讀取失敗，請重新開啟')
 }
-function write(change,message,after){
+function write(change,message,after,advance=false){
  if(!state||busy)return
  busy=true
  const next=structuredClone(state);change(next.jobs[next.i],next);next.rev++
  let tx=db.transaction('data','readwrite'),os=tx.objectStore('data'),r=os.get('book')
  r.onsuccess=()=>{if((r.result?.rev||0)!==state.rev){tx.abort();return}os.put(next,'book')}
- tx.onabort=()=>{busy=false;alert('未儲存。請確認空間及其他分頁是否已修改資料，重新開啟後核對。')}
- tx.oncomplete=()=>{state=next;busy=false;load();after?.();say(message);navigator.vibrate?.(25)}
+ const pending=advance?{draft,p:point.value,mode,dirty,carried,mainPoint,customName,mm:$('mm').checked}:null
+ tx.onabort=()=>{
+  busy=false
+  if(pending){
+   point.blur();job=state.jobs[state.i];solution=solve(job.rows)
+   $('mm').checked=pending.mm;begin(job.rows.length,null,pending)
+  }
+  say('未儲存，請核對本筆')
+  alert('未儲存。請確認可用空間及其他分頁是否已修改資料。')
+ }
+ tx.oncomplete=()=>{
+  state=next;busy=false
+  if(advance)$('count').textContent='已存 '+job.rows.length+' 筆'
+  else load()
+  after?.();say(message);navigator.vibrate?.(25)
+ }
+ if(advance){
+  // Keep focus within the save gesture so mobile keyboards can open.
+  job=next.jobs[next.i];solution=solve(job.rows)
+  begin(job.rows.length);say('儲存中…')
+  point.focus();point.select();point.setSelectionRange(0,point.value.length)
+  locate()
+ }
 }
 // Millimetres. A station's backsight applies only to the following observations.
 function pointRole(i,r){
@@ -124,7 +146,14 @@ let idx,edit,draft,held,active,ended,dirty,initial
 const point=document.createElement('input')
 point.id='point';point.maxLength=80;point.setAttribute('aria-label','點號')
 point.oninput=()=>{customName=true;dirty=true;draw()}
+point.enterKeyHint='done';point.autocomplete='off';point.spellcheck=false
 point.onfocus=point.onblur=()=>draw()
+point.onkeydown=e=>{
+ if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return
+ e.preventDefault()
+ if(!point.value.trim()){say('請填點號');return}
+ point.blur();choose(idx?'f':'b')
+}
 function load(){
  job=state.jobs[state.i];solution=solve(job.rows)
  $('jobs').replaceChildren(...state.jobs.map((j,i)=>new Option(j.name+' · '+j.date,i)))
@@ -212,7 +241,7 @@ function draw(){
  const value=show(delta)
  active.cells[4].textContent=value
  if(idx)active.cells[5].textContent=show(height)
- $('out').textContent=value||'—'
+ $('out').textContent=show(idx?height:elevation(draft.z))||'—'
 }
 $('sign').onclick=()=>{
  if(ended||busy||mode!=='z')return
@@ -290,7 +319,7 @@ $('save').onclick=()=>{
   return
  }
  write(j=>{j.rows.push(r);j.mm=mm;j.bs=b
- j.point=nextCode(mainPoint?p:job.rows[ref].p)},p+' 已存 · 點舊列可復測')
+ j.point=nextCode(mainPoint?p:job.rows[ref].p)},p+(idx?' 已存 · 可改下一點點號':' 已存 · 點舊列可復測'),null,idx>0)
 }
 $('jobs').onchange=e=>{let i=+e.target.value;if(discard())write((j,s)=>s.i=i,'已切換案件');else e.target.value=state.i}
 for(let id of ['add','rename'])$(id).onclick=()=>{
