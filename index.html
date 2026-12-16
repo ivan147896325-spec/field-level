@@ -37,7 +37,7 @@ td:has(#point:focus){background:#fff5cc!important;box-shadow:inset 0 0 0 2px #08
 <div class="line"><button id="back" hidden>取消復測</button><button id="save" disabled>載入中</button></div>
 <div class="line"><span id="count"></span><button id="last">復測末筆</button><button id="log">修正紀錄</button></div>
 <div id="tools"><button id="excel">匯出 Excel</button><button id="backup">備份本案</button><button id="restore">匯入為新案</button></div><input hidden id="file" type="file" accept=".json,application/json">
-<details><summary>操作與離線保存 · 3.3.1</summary><p>點表格中的點號可直接改名，點後視、前視或首點高程再用數字鍵輸入。深色格是目前欄位。首點手填後視及高程。綠底編號及點號代表主點位。首點固定為主點位，後續預設分點位，點號依主點位加 -1、-2，每次新增並儲存前視後，下一個點號會自動全選。可直接改名或保留預設值，按完成後輸入前視。換站請選主點位，輸入或帶入後視。這一點仍用本站基準，下一筆才用新主點位。分點位可只填前視，也能帶入本站後視，不換站。高程差＝本站後視－本點前視，高程＝本站高程＋本點高程差。整數按 mm 時，1525 代表 1.525 m。</p><p>點已存列進入復測，橘色列為修正中的資料。直接打數字取代原值，儲存前先核對高程變化。復測後會重算所有受影響的點。舊案請補填首點高程，再確認換站位置。舊案沿用原先的換站判斷，點任一舊列可調整屬性。已儲存的點號不會因基準變動而重新編號。</p><p>資料只在本機。請匯出 Excel 並備份本案，JSON 備份含修正紀錄。清除網站資料可能遺失紀錄。</p></details>
+<details><summary>操作與離線保存 · 3.3.2</summary><p>點表格中的點號可直接改名，點後視、前視或首點高程再用數字鍵輸入。深色格是目前欄位。首點後視輸滿三位小數會自動跳至高程。短讀數或整數毫米可按「下一步」進入高程。綠底編號及點號代表主點位。首點固定為主點位，後續預設分點位，點號依主點位加 -1、-2，每次新增並儲存前視後，下一個點號會自動全選。可直接改名或保留預設值，按完成後輸入前視。切到主點位會全選點號，改名後再輸入或帶入後視。這一點仍用本站基準，下一筆才用新主點位。分點位可只填前視，也能帶入本站後視，不換站。高程差＝本站後視－本點前視，高程＝本站高程＋本點高程差。整數按 mm 時，1525 代表 1.525 m。</p><p>點已存列進入復測，橘色列為修正中的資料。直接打數字取代原值，儲存前先核對高程變化。復測後會重算所有受影響的點。舊案請補填首點高程，再確認換站位置。舊案沿用原先的換站判斷，點任一舊列可調整屬性。已儲存的點號不會因基準變動而重新編號。</p><p>資料只在本機。請匯出 Excel 並備份本案，JSON 備份含修正紀錄。清除網站資料可能遺失紀錄。</p></details>
 <dialog id="review"><h3 id="heading"></h3><div id="changes"></div><div class="line"><button id="closeReview">返回</button><button id="applyEdit">確認修正</button></div></dialog></main><dialog id="dialog"><form id="form"><h3 id="title"></h3><input id="name" required maxlength="60" placeholder="工程或工區名稱"><input id="date" required type="date"><div class="line"><button type="button" id="cancel">取消</button><button id="accept">確定</button></div></form></dialog>
 <script>
 'use strict'
@@ -81,8 +81,7 @@ function write(change,message,after,advance=false){
   // Keep focus within the save gesture so mobile keyboards can open.
   job=next.jobs[next.i];solution=solve(job.rows)
   begin(job.rows.length);say('儲存中…')
-  point.focus();point.select();point.setSelectionRange(0,point.value.length)
-  locate()
+  focusPointName()
  }
 }
 // Millimetres. A station's backsight applies only to the following observations.
@@ -116,6 +115,12 @@ function solve(rows){
  return {points,base}
 }
 let solution,ref,carried,mainPoint,customName
+function focusPointName(){
+ locate()
+ point.focus()
+ point.select()
+ point.setSelectionRange(0,point.value.length)
+}
 function switchRole(main){
  if(!job||busy||!idx||main===mainPoint)return
  mainPoint=main
@@ -127,7 +132,8 @@ function switchRole(main){
  }
  dirty=true
  choose(main&&!draft.b?'b':'f')
- say(main?'主點位可輸入或帶入後視，下筆換站':'分點位沿用本站，點號可修改')
+ if(main)focusPointName()
+ say(main?'可改主點號，按完成後繼續量測':'分點位沿用本站，點號可修改')
 }
 $('mainRole').onclick=()=>switchRole(true)
 $('sideRole').onclick=()=>switchRole(false)
@@ -152,7 +158,7 @@ point.onkeydown=e=>{
  if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return
  e.preventDefault()
  if(!point.value.trim()){say('請填點號');return}
- point.blur();choose(idx?'f':'b')
+ point.blur();choose(!idx||mainPoint&&!draft.b?'b':'f')
 }
 function load(){
  job=state.jobs[state.i];solution=solve(job.rows)
@@ -227,7 +233,7 @@ function draw(){
  active.classList.toggle('mainpoint',mainPoint)
  $('station').textContent=idx?role+' ｜ 基準點 '+job.rows[ref].p+' · '+(show(solution.points[ref].height)||'待補首點高程')+(solution.points[ref].height==null?'':' m')+(mainPoint?' ｜ 下筆起用 '+point.value:''):'起點 ｜ 請手填首點後視及高程'
  $('save').disabled=ended
- $('save').textContent=ended?'已結束':edit?'核對復測修正':!idx?'儲存首點':mainPoint?'儲存主點並換站':'儲存分點並繼續'
+ $('save').textContent=ended?'已結束':edit?'核對復測修正':!idx?(mode==='b'&&!draft.z?'下一步 · 輸入高程':'儲存首點'):mainPoint?'儲存主點並換站':'儲存分點並繼續'
  $('out').textContent='—'
  if(ended)return
  fields.forEach((key,k)=>{
@@ -254,12 +260,16 @@ for(let key of ['1','2','3','4','5','6','7','8','9','.','0','⌫']){
  $('pad').append(a)
  a.onclick=()=>{
  if(!job||busy||ended)return
+ if(document.activeElement===point)point.blur()
  let v=replaceNext&&key!=='⌫'?'':draft[mode]
  if(key==='⌫')v=v.slice(0,-1)
  else if(key==='.'&&!v.includes('.'))v=(v==='-'?'-0':v||'0')+'.'
  else if(key!=='.'&&(mode==='z'?elevation(v+key):number(v+key))!==null)v+=key
  else return say('位數超限或小數點重複')
  if(mode==="b")carried=false;draft[mode]=v;dirty=true;replaceNext=false
+ if(!idx&&!edit&&mode==='b'&&key!=='⌫'&&!draft.z&&/\.\d{3}$/.test(v)){
+  choose('z');return say('後視 '+fmt(number(v))+' m 已填，請輸入高程')
+ }
  say(labels[mode]+' '+(v||'已清空')+(v?($('mm').checked&&!v.includes('.')?' mm':' m'):''))
  draw();locate()}
 }
@@ -282,6 +292,7 @@ function review(title,lines,apply){
 $('log').onclick=()=>review('修正紀錄',[...job.log].reverse().map(x=>new Date(x.time).toLocaleString('zh-TW')+' · #'+x.no+' '+x.before.p+'\n'+x.lines.join('\n')))
 $('save').onclick=()=>{
  if(busy||ended)return
+ if(!idx&&!edit&&number(draft.b)===null){choose('b');return say('請先輸入後視')}
  const z=idx?null:elevation(draft.z)
  if(idx&&job.rows[0].z==null&&!edit)return say('請先點首列高程補值，修正後可續測')
  if(!idx&&z===null){choose('z');return say('請填首點高程，可輸入 0')}
