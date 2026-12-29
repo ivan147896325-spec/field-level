@@ -18,8 +18,11 @@ thead tr:nth-child(2) th:last-child{border-right:0}th{font-size:clamp(13px,3.7vw
 tr.benchmark td:first-child{background:#e0eeed;box-shadow:inset 3px 0 #13726b;font-weight:700}#station{line-height:1.5}
 #roles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}#roles button{font-size:15px;min-height:41px}#roles [aria-pressed=true]{color:white;background:#12644c;border-color:#12644c}#roles [aria-pressed=true]::before{content:"✓";margin-right:6px}tr.benchmark td:nth-child(-n+2),tr.active.mainpoint td:nth-child(-n+2){background:#c5efda;color:#0f422f}tr.active:not(.editing){background:#e9f3ff}td:nth-child(2){font-size:clamp(11px,3.1vw,15px);letter-spacing:-.4px}td input{font-size:clamp(11px,3.15vw,15px);letter-spacing:-.4px}td input:focus{font-size:16px}#history{height:clamp(165px,28dvh,350px)}
 td:has(#point:focus){background:#fff5cc!important;box-shadow:inset 0 0 0 2px #087259}#point:focus{color:#10373b;outline:none;scroll-margin-block:60px}
+header div{flex-wrap:wrap;gap:5px}header b,#offline{white-space:nowrap}#version{font-size:12px;color:#d4e7e4}#updateApp{background:#c5fa8c;color:#10373b;border:0;padding:4px 10px;min-height:36px;font-size:14px}
+@media(max-width:390px){header div{gap:4px}header img{width:22px}header b{font-size:14px}#offline{font-size:12px}#updateApp{padding:4px 7px}}
+@media(max-width:350px){header img{display:none}}
 </style>
-<header><div><img src="icon.svg" width="30" alt=""><b>高程測量手簿</b><small id="offline">準備離線資料中</small></div></header>
+<header><div><img src="icon.svg" width="30" alt=""><b>高程測量手簿</b><small id="version">v3.3.5</small><button id="updateApp" hidden>↻ 更新</button><small id="offline">準備離線資料中</small></div></header>
 <main>
 <details id="install"><summary>加入主畫面教學 · 分享 QR Code</summary><article>
 <figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAApAAAAKQCAIAAACn190HAAAN0UlEQVR4nO3dwY0bORRFUWnQCXQ2Xkz4s5hsFEI5AzcIi6h/xXPWRqNElXXB1Xte1/UAAGb75+4HAAB+JtgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABDw9Yj7/vXv3Y/wUV7///eYZNr3u3o+q89f//urpj3Pbqd93mlew37fVrlhA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQEB+D/u0PdRV0/Z0pz3P7vfhtP3j+uet/z7Un3/V97D3Zzc3bAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAg4bg+7vrc6be/W+dx7PtP2vE+z+v1OO0//f1vcsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASDAHjZsNG3/eNre8+7zmbb3DH/DDRsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwAC7GEz2upe8u7942nPs9tpe9W797/hb7hhA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIA97B/Yu/3sPelp3++055m2Jz3tfajvZ097Hv7MDRsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACjtvD3r2ny71O2zOetj9d//t1p33e07hhA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQMDzuq67n4Gwafu70/aqd5u25+19gH3csAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASDg6xG3ew942r7vbqvnU99Xnvb97j7/afvZq6a9b9Oep27a+zaNGzYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAE5PewT9sDnvb89b3e+vvj/O817X2Y9v7v9h0//1Vu2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABDwvK7rUTZtn7W+Rzttv3na85ymvh+8+33z9+89n9O4YQNAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0BAfg+7vn982v5r/fyn7ftOO8/6+df/fv39qZ/nbm7YABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAEJDfw9695zptn3Xa592tvndb3xverf7/Zbf65532vtW5YQNAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0DA1yNu996qfdn3nk99H3fafvO093/1eaadz2nnP+33cPfff8V/f9ywASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABICC/hz1tr3qaafuy0/Z07Qffy771vedZ35N+DXue3dywASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABICC/h103bb929Xmm7ZGfto9b/7zT9tTr6vvu9fd5NzdsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACMjvYU/bf92972s/+L1OO//dn/e059lt2vs2ba/6e9j7s5sbNgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AATk97BP27s9bU932vdVP59pe9L192Haea6adv71verd3LABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEg4Hld16PM/u57z6du2r7vaXvM9fN3nu89H/vZ7+WGDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAH5PezTTNsnnrYfvOq086k/T/19qD/PNK/N7/M0btgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQ8HX3A0w3bW/4tOfns/etV9mHbvF9vZcbNgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQ8r+t6lK3u9db3XKftVU/bS552/rufZ5X357Pfn2nf727fh52PGzYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAEfD0Os3sPdffe7Wn7ytM+76r6/u5p+9D1vfNV9ed/xf9/rXLDBoAAwQaAAMEGgADBBoAAwQaAAMEGgADBBoAAwQaAAMEGgADBBoAAwQaAAMEGgADBBoAAwQaAAMEGgIDj9rBX7d7fXXXa/mv9fHa/P9Pez1Wn7THXvy/u5YYNAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAfawP3z/+LQ94Pr57P779fOftg+9+/Oe9j7zZ27YABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAEJDfw562N7zbtOeZttc7ze796d3q+9bTzv+073fa78Nr2PmvcsMGgADBBoAAwQaAAMEGgADBBoAAwQaAAMEGgADBBoAAwQaAAMEGgADBBoAAwQaAAMEGgADBBoAAwQaAgPwe9rS91brVvdjVf7/6fZ32/U77vNP2g0/bb5625z3N67DP64YNAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAYINAAGCDQABgg0AAfk97FWn7afW94N3f1+794an7Rmftke++/s67feq/v+9zg0bAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAo7bw15lH7dl2ve1yt7wZ+9n19/PVdP23V/xvW03bAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAiwh81H7Q2v2r2Pu/vz2hu+12nf727TnmcaN2wACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIEGwACBBsAAgQbAAIsIcN4b3e3fvK9T3mafvrq047n93vW50bNgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AATYw/6Bfdb3ns/u/eZV0/Z9p53PqvqetPftvecz7fzr3LABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEgQLABIECwASBAsAEg4Lg97Gl7vXW7z3PaXnX9favvE9e/r2nPv/t57Ge/lxs2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABAg2AAQINgAECDYABDyv67r7GQCAH7hhA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADQIBgA0CAYANAgGADwGO+32dw4TGz3R5yAAAAAElFTkSuQmCC" alt="高程測量手簿網站 QR Code"><figcaption>用手機相機掃描，或直接在本頁安裝。</figcaption><a href="https://ivan147896325-spec.github.io/field-level/">高程測量手簿網站</a></figure>
@@ -37,7 +40,7 @@ td:has(#point:focus){background:#fff5cc!important;box-shadow:inset 0 0 0 2px #08
 <div class="line"><button id="back" hidden>取消復測</button><button id="save" disabled>載入中</button></div>
 <div class="line"><span id="count"></span><button id="last">復測末筆</button><button id="log">修正紀錄</button></div>
 <div id="tools"><button id="excel">匯出 Excel</button><button id="backup">備份本案</button><button id="restore">匯入為新案</button></div><input hidden id="file" type="file" accept=".json,application/json">
-<details><summary>操作與離線保存 · 3.3.4</summary><p>建立新案後會全選首點點號，按完成後輸入後視。點表格中的點號可直接改名，點後視、前視或首點高程再用數字鍵輸入。深色格是目前欄位。首點後視輸滿三位小數會自動跳至高程。短讀數或整數毫米可按「下一步」進入高程。綠底編號及點號代表主點位。首點固定為主點位，後續預設分點位，點號依主點位加 -1、-2，儲存首點或後續新點後，下一個點號會自動全選。可直接改名或保留預設值，按完成後輸入前視。切到主點位會全選點號，改名後再輸入或帶入後視。這一點仍用本站基準，下一筆才用新主點位。分點位可只填前視，也能帶入本站後視，不換站。高程差＝本站後視－本點前視，高程＝本站高程＋本點高程差。整數按 mm 時，1525 代表 1.525 m。</p><p>點已存列進入復測，橘色列為修正中的資料。直接打數字取代原值，儲存前先核對高程變化。復測後會重算所有受影響的點。舊案請補填首點高程，再確認換站位置。舊案沿用原先的換站判斷，點任一舊列可調整屬性。已儲存的點號不會因基準變動而重新編號。</p><p>資料只在本機。請匯出 Excel 並備份本案，JSON 備份含修正紀錄。清除網站資料可能遺失紀錄。</p></details>
+<details><summary>操作與離線保存 · 3.3.5</summary><p>建立新案後會全選首點點號，按完成後輸入後視。點表格中的點號可直接改名，點後視、前視或首點高程再用數字鍵輸入。深色格是目前欄位。首點後視輸滿三位小數會自動跳至高程。短讀數或整數毫米可按「下一步」進入高程。綠底編號及點號代表主點位。首點固定為主點位，後續預設分點位，點號依主點位加 -1、-2，儲存首點或後續新點後，下一個點號會自動全選。可直接改名或保留預設值，按完成後輸入前視。切到主點位會全選點號，改名後再輸入或帶入後視。這一點仍用本站基準，下一筆才用新主點位。分點位可只填前視，也能帶入本站後視，不換站。高程差＝本站後視－本點前視，高程＝本站高程＋本點高程差。整數按 mm 時，1525 代表 1.525 m。</p><p>點已存列進入復測，橘色列為修正中的資料。直接打數字取代原值，儲存前先核對高程變化。復測後會重算所有受影響的點。舊案請補填首點高程，再確認換站位置。舊案沿用原先的換站判斷，點任一舊列可調整屬性。已儲存的點號不會因基準變動而重新編號。</p><p>資料只在本機。請匯出 Excel 並備份本案，JSON 備份含修正紀錄。清除網站資料可能遺失紀錄。</p></details>
 <dialog id="review"><h3 id="heading"></h3><div id="changes"></div><div class="line"><button id="closeReview">返回</button><button id="applyEdit">確認修正</button></div></dialog></main><dialog id="dialog"><form id="form"><h3 id="title"></h3><input id="name" required maxlength="60" placeholder="工程或工區名稱"><input id="date" required type="date"><div class="line"><button type="button" id="cancel">取消</button><button id="accept">確定</button></div></form></dialog>
 <script>
 'use strict'
@@ -364,7 +367,39 @@ $('file').onchange=async e=>{
  }catch{say('備份格式錯誤，未匯入')}finally{e.target.value=''}
 }
 if('serviceWorker' in navigator){
- navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offline').textContent='● 離線就緒'}).catch(()=>{$('offline').textContent='離線未就緒'})
+ const sw=navigator.serviceWorker,update=$('updateApp'),version=$('version').textContent
+ const checkVersion=()=>sw.controller?.postMessage('field-level:version')
+ sw.addEventListener('message',e=>{
+  if(e.source!==sw.controller||e.data?.type!=='field-level:version')return
+  const latest=e.data.version
+  update.hidden=latest.localeCompare(version,'en',{numeric:true})<=0
+  update.title='重新載入 '+latest
+  update.setAttribute('aria-label','更新至 '+latest)
+ })
+ sw.addEventListener('controllerchange',checkVersion)
+ update.onclick=()=>{
+  if(busy)return say('儲存中，請稍後再更新')
+  if((dirty||held?.dirty)&&!confirm('更新會捨棄未儲存的輸入。按「取消」可先回去儲存，確定要更新？'))return
+  location.reload()
+ }
+ let registration,checking=false
+ async function check(){
+  checkVersion()
+  if(checking||document.hidden||navigator.onLine===false)return
+  checking=true
+  try{
+   if(!registration)registration=await sw.register('./sw.js',{updateViaCache:'none'})
+   await registration.update()
+  }catch{
+   if(!sw.controller)$('offline').textContent='請連網重開'
+  }finally{checking=false;checkVersion()}
+ }
+ sw.ready.then(()=>{$('offline').textContent='● 離線就緒';checkVersion()})
+ document.addEventListener('visibilitychange',check)
+ window.addEventListener('online',check)
+ window.addEventListener('pageshow',e=>{if(e.persisted)check()})
+ setInterval(check,30*60*1000)
+ check()
  setTimeout(()=>{if($('offline').textContent.startsWith('準備'))$('offline').textContent='請連網重開'},15000)
 }else $('offline').textContent='無離線支援'
 function zip(files){
